@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local build artifacts (the committed deliverables live in docs/ and release/)
+/hermes-flight-school.html
+/Hermes-Agent-完全学习教程.html
+/Hermes-Agent-完全学习教程.pdf
+/Hermes-Agent-学习包.zip
+/edge-profile/

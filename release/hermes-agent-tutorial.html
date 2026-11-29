@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Agent 完全学习教程 · 阅读版</title>
+<meta name="description" content="基于 Nous Research Hermes Agent 官方中文文档的中文系统教程，含学习路径、命令、实战与自测。">
+<style>
+:root {
+  --bg:#f3ecdd; --paper:#fbf6e8; --ink:#18211f; --ink2:#3b4843; --muted:#6c786f;
+  --faint:#98a197; --line:rgba(24,33,31,.14); --line2:rgba(24,33,31,.075);
+  --aegean:#0e6570; --coral:#d85b3e; --gold:#b3843c; --ok:#2f7356;
+  --serif:"Iowan Old Style","Palatino Linotype","Noto Serif SC","Songti SC","STSong",serif;
+  --sans:"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular","Cascadia Code","JetBrains Mono","Consolas",monospace;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0; background:
+    radial-gradient(700px 460px at 12% -4%, rgba(216,91,62,.09), transparent 62%),
+    radial-gradient(800px 520px at 96% 8%, rgba(14,101,112,.10), transparent 64%),
+    var(--bg);
+  color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a { color:var(--aegean); text-decoration:none; }
+a:hover { text-decoration:underline; text-underline-offset:3px; }
+.layout { display:grid; grid-template-columns:270px minmax(0,860px); gap:52px; max-width:1240px; margin:0 auto; padding:0 34px; }
+aside {
+  position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto;
+  padding:34px 0 30px; border-right:1px solid var(--line);
+  scrollbar-width:thin;
+}
+.brand { display:flex; align-items:center; gap:10px; padding-bottom:22px; }
+.mark { width:38px; height:38px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; color:var(--coral); font-size:22px; }
+.brand b { display:block; font-size:15px; letter-spacing:.18em; }
+.brand span { display:block; font-size:7.5px; letter-spacing:.22em; color:var(--faint); margin-top:4px; }
+.aside-kicker { font-size:8px; letter-spacing:.2em; color:var(--coral); font-weight:700; margin:8px 0 9px; }
+nav a { display:block; padding:5px 0 5px 9px; border-left:1px solid var(--line2); color:var(--ink2); font-size:11px; line-height:1.5; }
+nav a:hover { color:var(--coral); border-left-color:var(--coral); text-decoration:none; }
+.aside-actions { margin-top:22px; display:grid; gap:7px; }
+.aside-actions a, .aside-actions button {
+  display:block; width:100%; text-align:left; padding:7px 9px; border:1px solid var(--line);
+  border-radius:7px; background:rgba(255,255,255,.25); color:var(--ink2); font-size:10px;
+}
+.aside-actions a:hover, .aside-actions button:hover { border-color:var(--aegean); color:var(--aegean); text-decoration:none; }
+main { padding:52px 0 90px; min-width:0; }
+.doc-head { border-bottom:1px solid var(--line); padding-bottom:26px; margin-bottom:34px; }
+.doc-head .kicker { display:flex; align-items:center; gap:9px; font-size:8.5px; letter-spacing:.22em; color:var(--coral); font-weight:700; }
+.doc-head .kicker::before { content:""; width:22px; height:1px; background:currentColor; }
+.doc-head h1 { font-family:var(--serif); font-size:clamp(38px,5vw,60px); line-height:1.05; letter-spacing:-.04em; margin:14px 0 12px; }
+.doc-head p { margin:0; color:var(--muted); font-size:12px; }
+h1,h2,h3,h4 { font-family:var(--serif); font-weight:600; letter-spacing:-.02em; line-height:1.2; }
+h2 { font-size:30px; margin:54px 0 14px; padding-top:18px; border-top:1px solid var(--line); }
+h3 { font-size:21px; margin:32px 0 9px; }
+h4 { font-size:17px; margin:22px 0 6px; }
+p { margin:0 0 1em; color:var(--ink2); }
+strong { color:var(--ink); font-weight:650; }
+ul,ol { padding-left:1.35em; margin:0 0 1.1em; }
+li { margin:5px 0; color:var(--ink2); }
+hr { border:0; border-top:1px solid var(--line); margin:36px 0; }
+blockquote {
+  margin:18px 0; padding:14px 17px; border-left:3px solid var(--coral);
+  background:rgba(216,91,62,.07); border-radius:0 8px 8px 0; color:var(--ink2);
+}
+blockquote p { margin:0; font-size:13px; }
+code { font-family:var(--mono); font-size:.86em; background:rgba(14,101,112,.08); color:var(--aegean); padding:.13em .35em; border-radius:4px; }
+pre {
+  margin:16px 0; padding:16px 17px; border-radius:10px; overflow-x:auto;
+  background:#101815; color:#ece6d8; border:1px solid rgba(24,33,31,.2);
+  font-size:11.5px; line-height:1.75;
+}
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+table { width:100%; border-collapse:collapse; margin:16px 0; font-size:11.5px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+th { text-align:left; padding:9px 11px; background:rgba(255,255,255,.28); border-bottom:1px solid var(--line); font-size:9px; letter-spacing:.08em; color:var(--faint); }
+td { padding:9px 11px; border-bottom:1px solid var(--line2); color:var(--ink2); vertical-align:top; }
+tr:last-child td { border-bottom:0; }
+img { max-width:100%; }
+.footer-note { margin-top:50px; padding-top:20px; border-top:1px solid var(--line); color:var(--faint); font-size:9.5px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns:1fr; gap:0; padding:0 20px; }
+  aside { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line); padding:22px 0 16px; }
+  nav { display:none; }
+  .aside-actions { grid-template-columns:1fr 1fr; }
+  main { padding:30px 0 60px; }
+  h2 { font-size:26px; }
+}
+@media print {
+  body { background:#fff; font-size:11pt; }
+  .layout { display:block; max-width:none; padding:0; }
+  aside, .no-print { display:none !important; }
+  main { padding:0; }
+  a { color:inherit; }
+  h2 { break-after:avoid; }
+  pre, table, blockquote { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><div class="mark">☤</div><div><b>HERMES</b><span>FLIGHT SCHOOL</span></div></div>
+    <div class="aside-kicker">教程目录 · CONTENTS</div>
+    <nav><a class="toc-l2" href="#sec-1">写在前面：这份教程怎么用</a>
+<a class="toc-l2" href="#sec-4">第 0 章 一张图看懂 Hermes Agent</a>
+<a class="toc-l2" href="#sec-10">第 1 章 安装与第一次对话</a>
+<a class="toc-l2" href="#sec-19">第 2 章 配置地图：~/.hermes/ 里到底有什么</a>
+<a class="toc-l2" href="#sec-28">第 3 章 日常驾驶：CLI、会话与上下文</a>
+<a class="toc-l2" href="#sec-38">第 4 章 记忆、人格与上下文：让 Agent 真正“懂你”</a>
+<a class="toc-l2" href="#sec-47">第 5 章 工具、终端与安全</a>
+<a class="toc-l2" href="#sec-56">第 6 章 技能与自动化：从“会聊天”到“会干活”</a>
+<a class="toc-l2" href="#sec-67">第 7 章 消息网关：让 Agent 住进聊天软件</a>
+<a class="toc-l2" href="#sec-77">第 8 章 扩展生态：MCP、插件、语音、浏览器、桌面</a>
+<a class="toc-l2" href="#sec-86">第 9 章 部署与运维：让它稳定地活下去</a>
+<a class="toc-l2" href="#sec-96">第 10 章 项目实战：五个由浅入深的作品</a>
+<a class="toc-l2" href="#sec-102">第 11 章 学习方法：怎样真的学会，而不是“看过”</a>
+<a class="toc-l2" href="#sec-109">附录 A 命令速查</a>
+<a class="toc-l2" href="#sec-116">附录 B 术语表</a>
+<a class="toc-l2" href="#sec-117">附录 C 全部文档地图</a>
+<a class="toc-l2" href="#sec-119">附录 D 故障排查速查</a>
+<a class="toc-l2" href="#sec-120">附录 E 自测答案</a>
+<a class="toc-l2" href="#sec-121">资料来源与边界</a></nav>
+    <div class="aside-actions">
+      <a href="./hermes-flight-school.html">打开交互学习网站 →</a>
+      <a href="./Hermes-Agent-文档全景索引.md">252 页文档索引</a>
+      <a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/" target="_blank" rel="noopener">官方中文文档 ↗</a>
+      <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </aside>
+  <main>
+    <div class="doc-head">
+      <div class="kicker">FIELD MANUAL · 阅读版</div>
+      <h1>Hermes Agent 完全学习教程</h1>
+      <p>从第一次对话，到能部署自己的常驻智能体 · 依据 252 页官方中文文档整理 · 2026-11-29</p>
+    </div>
+    <blockquote>
+<p>依据 Nous Research 官方文档（简体中文站）整理 · 文档同步日期：2026-11-29<br />
+官方文档：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/">https://hermes-agent.nousresearch.com/docs/zh-Hans/</a><br />
+配套交互课：<code>hermes-flight-school.html</code>（离线单文件，双击即可打开）</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">写在前面：这份教程怎么用</h2>
+<p>Hermes Agent 的功能很多，但它的学习曲线并不是“功能越多越难”。真正要建立的只有五个心智模型：</p>
+<ol>
+<li><strong>Agent 循环</strong>：模型不是“一次回答”，而是在“思考 → 调工具 → 看结果 → 再思考”的循环里工作。</li>
+<li><strong>Profile</strong>：一个独立的 Hermes 主目录，等于一套完整的配置、记忆、技能、会话和网关状态。</li>
+<li><strong>Session</strong>：一次可持续、可恢复、可搜索的对话，不等于模型本身。</li>
+<li><strong>Gateway</strong>：把同一个 Agent 接到 Telegram、Discord、Slack 等平台的常驻进程。</li>
+<li><strong>能力层</strong>：工具（能做什么）、技能（怎么做）、记忆（知道什么）、上下文文件（这个项目要遵守什么）。</li>
+</ol>
+<p>把这五个概念分清，后面的安装、配置、自动化、部署都只是组合。</p>
+<h3 id="sec-2">三条推荐路径</h3>
+<table>
+<thead>
+<tr>
+<th>你是谁</th>
+<th>建议顺序</th>
+<th>预计时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>完全新手</strong>：先让它在电脑上跑起来</td>
+<td>第 0 → 1 → 2 → 3 章，然后做“项目一”</td>
+<td>2–3 小时</td>
+</tr>
+<tr>
+<td><strong>想搭机器人/团队助手</strong></td>
+<td>第 0 → 1 → 2 → 5 → 7 章，然后做“项目二/三”</td>
+<td>4–6 小时</td>
+</tr>
+<tr>
+<td><strong>要长期运维、自动化、二次开发</strong></td>
+<td>第 0 → 2 → 5 → 6 → 8 → 9 章，再读开发者指南</td>
+<td>1–2 天</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-3">每一章怎么读</h3>
+<ul>
+<li><strong>先看“一句话”</strong>：建立直觉。</li>
+<li><strong>再看“为什么”</strong>：理解设计取舍，避免死记命令。</li>
+<li><strong>照着“动手”做</strong>：所有命令都可以复制，但先读懂再执行。</li>
+<li><strong>最后做“练一练”</strong>：每章末尾有一道判断题或小任务；配套网页里有更多互动题。</li>
+<li><strong>看到 ⚠️ 一定要停</strong>：那是会导致数据丢失、密钥泄露或机器人被陌生人控制的操作。</li>
+</ul>
+<blockquote>
+<p>学习原则：<strong>一次只增加一层能力。</strong> 官方快速入门也强调：如果 Hermes 还不能完成一次正常对话，就先不要加 gateway、cron、skills、语音或路由。先把“对话”这条主干跑通。</p>
+</blockquote>
+<hr />
+<h2 id="sec-4">第 0 章 一张图看懂 Hermes Agent</h2>
+<h3 id="sec-5">一句话</h3>
+<p>Hermes Agent 是一个<strong>可常驻、可记忆、可自我改进、能从终端或聊天软件远程使用</strong>的自主智能体；它不是一个只绑定在 IDE 里的代码补全插件。</p>
+<h3 id="sec-6">它由什么组成</h3>
+<pre><code class="language-text">你（CLI / Telegram / Discord / Slack / Email / API / IDE）
+                    │
+                    ▼
+        ┌───────────────────────┐
+        │  入口层 Entry Points  │  CLI、TUI、Gateway、ACP、API Server、批处理
+        └───────────┬───────────┘
+                    ▼
+        ┌───────────────────────┐
+        │  AIAgent 对话循环     │  组装 Prompt → 选 Provider → 调模型
+        │                       │  → 执行工具 → 回填结果 → 继续
+        └─────┬─────────┬───────┘
+              │         │
+      ┌───────▼───┐ ┌───▼──────────────┐
+      │ 会话存储  │ │ 工具与后端       │
+      │ SQLite+FTS│ │ 终端/文件/网页/  │
+      │           │ │ 浏览器/MCP/委派  │
+      └───────────┘ └──────────────────┘
+              │
+      ┌───────▼────────────────────────┐
+      │ 持久层：SOUL.md、MEMORY.md、   │
+      │ USER.md、AGENTS.md、skills/    │
+      └────────────────────────────────┘
+</code></pre>
+<h3 id="sec-7">五个最容易混淆的概念</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>一句话</th>
+<th>不是什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent</strong></td>
+<td>正在运行的那个助手实例</td>
+<td>不是某个模型；模型只是它的“思考引擎”</td>
+</tr>
+<tr>
+<td><strong>Profile</strong></td>
+<td>一整套独立的主目录与状态</td>
+<td>不是沙箱，不会限制文件访问</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>一段保存下来的完整对话</td>
+<td>不是长期记忆；记忆是另一套文件</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>把 Agent 接到消息平台的常驻服务</td>
+<td>不是另一个 Agent；它复用同一套配置与会话</td>
+</tr>
+<tr>
+<td><strong>Subagent</strong></td>
+<td>父 Agent 为子任务临时派生的助手</td>
+<td>不是新 Profile，也不共享父对话上下文</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-8">Hermes 的四个设计气质</h3>
+<ol>
+<li><strong>平台无关的核心</strong>：同一个 <code>AIAgent</code> 同时服务 CLI、Gateway、ACP、批处理和 API。</li>
+<li><strong>可观测、可中断</strong>：工具调用对用户可见，随时可以用新消息或 <code>Ctrl+C</code> 打断。</li>
+<li><strong>有界记忆</strong>：记忆有字符上限，迫使 Agent 整理而不是无限堆积。</li>
+<li><strong>默认安全</strong>：消息网关默认拒绝未授权用户；危险命令默认要审批；容器后端跳过审批但以容器为边界。</li>
+</ol>
+<h3 id="sec-9">练一练</h3>
+<p>判断对错：<em>“我只要换一个更强的模型，Hermes 就会自动记住我的项目规范。”</em><br />
+答案：错。模型不负责持久化；项目规范要写进 <code>AGENTS.md</code>，偏好要进入记忆，流程要写成 Skill。</p>
+<hr />
+<h2 id="sec-10">第 1 章 安装与第一次对话</h2>
+<h3 id="sec-11">一句话</h3>
+<p>先安装、再选 Provider、再完成一次真实对话；<strong>一次成功对话比十个功能配置更重要</strong>。</p>
+<h3 id="sec-12">1.1 选择安装方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适合谁</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hermes Desktop（推荐给 macOS / Windows 新手）</strong></td>
+<td>想同时要图形界面和 CLI</td>
+<td>官网下载安装包</td>
+</tr>
+<tr>
+<td><strong>源码安装（Linux / macOS / WSL2）</strong></td>
+<td>想跟最新版、能接受终端</td>
+<td><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></td>
+</tr>
+<tr>
+<td><strong>Windows 原生</strong></td>
+<td>不想开 WSL</td>
+<td><code>iex (irm https://hermes-agent.nousresearch.com/install.ps1)</code></td>
+</tr>
+<tr>
+<td><strong>Docker</strong></td>
+<td>服务器部署、隔离运行</td>
+<td>官方镜像 + 持久卷</td>
+</tr>
+<tr>
+<td><strong>Nix / NixOS</strong></td>
+<td>声明式、可复现部署</td>
+<td>Flake / NixOS module</td>
+</tr>
+<tr>
+<td><strong>Termux（Android，aarch64）</strong></td>
+<td>手机上跑</td>
+<td>Termux APT 仓库</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <strong>不要</strong>用 <code>pip install hermes-agent</code> 替代受管理的安装。依赖、运行时和更新通道由安装器统一管理。</p>
+<h4>Windows 用户怎么选</h4>
+<ul>
+<li>只是想在 Windows 上用：优先 <strong>Desktop 安装包</strong> 或 <strong>原生 PowerShell 安装</strong>。</li>
+<li>需要 Dashboard 内嵌终端、或某些只在 Linux 生态里顺手的工具：用 <strong>WSL2</strong>。</li>
+<li>原生与 WSL2 可以共存，但它们是两套独立安装；不要把配置目录混在一起。</li>
+</ul>
+<h3 id="sec-13">1.2 安装后先做三件事</h3>
+<pre><code class="language-bash"># 1) 重新加载 shell（源码安装后）
+source ~/.bashrc    # 或 source ~/.zshrc
+
+# 2) 交互式配置 Provider / 模型 / 基础选项
+hermes setup
+
+# 3) 体检
+hermes doctor
+</code></pre>
+<p><code>hermes setup</code> 是“把该配的都配一遍”的向导；<code>hermes model</code> 只负责 Provider 与模型；<code>hermes doctor</code> 用来看环境、配置和依赖是否有问题。</p>
+<h3 id="sec-14">1.3 Provider 怎么选</h3>
+<p>最重要的判断不是“哪个模型最强”，而是：<strong>你有没有稳定的凭据、模型是否支持至少 64K 上下文、是否支持工具调用。</strong></p>
+<p>官方要求模型上下文至少 <strong>64,000 tokens</strong>；小于这个值的模型在启动时会被拒绝。原因是多步骤工具调用需要工作记忆。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不想分别配搜索、图像、TTS</td>
+<td><strong>Nous Portal</strong>（一个订阅，含 Tool Gateway）</td>
+</tr>
+<tr>
+<td>已经有 ChatGPT / Codex 订阅</td>
+<td>OpenAI Codex 设备码认证</td>
+</tr>
+<tr>
+<td>已经有 Anthropic API key 或 Max</td>
+<td>Anthropic 直连</td>
+</tr>
+<tr>
+<td>想一个 key 调很多模型</td>
+<td>OpenRouter 等聚合器</td>
+</tr>
+<tr>
+<td>国内网络/合规要求</td>
+<td>通义 DashScope、Kimi、MiniMax、DeepSeek 等</td>
+</tr>
+<tr>
+<td>完全本地、零 API 费</td>
+<td>Ollama / llama.cpp / 自定义 OpenAI 兼容端点，上下文至少 64K</td>
+</tr>
+<tr>
+<td>企业云</td>
+<td>AWS Bedrock、Google Vertex AI、Microsoft Foundry</td>
+</tr>
+</tbody>
+</table>
+<p>新装最省事的一条命令：</p>
+<pre><code class="language-bash">hermes setup --portal
+</code></pre>
+<p>它会完成登录、把 Nous 设为 Provider，并开启 Tool Gateway。</p>
+<blockquote>
+<p><strong>不要一上来配故障转移。</strong> 先把一个 Provider 跑通，再谈路由、备用 Provider、凭据池。</p>
+</blockquote>
+<h3 id="sec-15">1.4 跑通第一次对话</h3>
+<pre><code class="language-bash">hermes            # 经典 CLI
+hermes --tui      # 现代 TUI，推荐交互使用
+</code></pre>
+<p>进门后先输入一个<strong>具体、可验证</strong>的任务，而不是“你好”：</p>
+<pre><code class="language-text">Check my current directory and tell me what looks like the main project file.
+</code></pre>
+<p>或者：</p>
+<pre><code class="language-text">Summarize this repo in 5 bullets and tell me what the main entrypoint is.
+</code></pre>
+<p>成功的标志：</p>
+<ul>
+<li>横幅显示你选择的模型/Provider；</li>
+<li>回复无报错；</li>
+<li>需要时能调用终端、文件或网页工具；</li>
+<li>能连续聊两轮以上；</li>
+<li><code>hermes --continue</code> 能恢复刚才的会话。</li>
+</ul>
+<h3 id="sec-16">1.5 第一次配置的“最小可用集”</h3>
+<p>只改四类东西：</p>
+<pre><code class="language-bash">hermes model                              # 模型与 Provider
+hermes tools                              # 启用的工具集
+hermes config set terminal.backend local  # 先在本机跑
+hermes config set approvals.mode smart    # 默认即可，知道它在哪
+</code></pre>
+<p>其余（语音、网关、cron、MCP、插件）等主干稳定后再加。</p>
+<h3 id="sec-17">1.6 常见首日故障</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先查什么</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动但回复为空/异常</td>
+<td>Provider 认证、模型名</td>
+<td><code>hermes model</code> 重选，确认 key</td>
+</tr>
+<tr>
+<td>自定义端点“能用”但乱码</td>
+<td>base URL、模型名、是否真兼容 OpenAI</td>
+<td>用独立客户端先验证</td>
+</tr>
+<tr>
+<td><code>--continue</code> 找不到会话</td>
+<td>是否换了 profile</td>
+<td><code>hermes sessions list</code>，确认当前 profile</td>
+</tr>
+<tr>
+<td>模型不可用/频繁切换</td>
+<td>路由或故障转移太激进</td>
+<td>先关路由，只留一个 Provider</td>
+</tr>
+<tr>
+<td><code>doctor</code> 报配置问题</td>
+<td>缺字段或旧配置</td>
+<td><code>hermes config check</code> / <code>migrate</code></td>
+</tr>
+<tr>
+<td>命令执行被拒绝</td>
+<td>审批模式/黑名单</td>
+<td>不要关安全；看审批提示，必要时手动执行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>恢复顺序</strong>（出问题就按这个来）：</p>
+<pre><code class="language-bash">hermes doctor
+hermes model
+hermes setup
+hermes sessions list
+hermes --continue
+hermes gateway status
+</code></pre>
+<h3 id="sec-18">练一练</h3>
+<p>在你的机器上完成：安装 → <code>hermes doctor</code> 无阻断错误 → 一次包含工具调用的对话 → <code>hermes -c</code> 恢复。把这三步截图或记下命令，作为你的“基线”。</p>
+<hr />
+<h2 id="sec-19">第 2 章 配置地图：<code>~/.hermes/</code> 里到底有什么</h2>
+<h3 id="sec-20">一句话</h3>
+<p>Hermes 的“大脑”不是一个文件，而是 <strong>配置 + 密钥 + 身份 + 记忆 + 项目上下文 + 技能</strong> 六层；改错文件，就会得到“它为什么不记得/不听话”的经典困惑。</p>
+<h3 id="sec-21">2.1 主目录</h3>
+<p>默认在 <code>~/.hermes/</code>（Windows 原生在用户目录下的 <code>.hermes</code>；可用 <code>HERMES_HOME</code> 改）：</p>
+<pre><code class="language-text">~/.hermes/
+├── config.yaml      # 非机密配置：模型、终端后端、压缩、工具集、UI
+├── .env             # 机密：API key、bot token、密码
+├── auth.json        # OAuth 凭据（Nous Portal、Codex、Anthropic 等）
+├── SOUL.md          # Agent 的“我是谁”：人格、语气、风格
+├── memories/
+│   ├── MEMORY.md    # Agent 自己的笔记（环境、约定、经验）
+│   └── USER.md      # 用户画像（偏好、身份、沟通方式）
+├── skills/          # 技能库，每个技能一个目录 + SKILL.md
+├── cron/            # 定时任务与执行记录
+├── sessions/        # 网关侧会话文件（主历史在 state.db）
+├── state.db         # SQLite：会话、消息、FTS5 索引、状态
+├── logs/            # 日志（自动脱敏）
+└── profiles/        # 其他 profile
+</code></pre>
+<h3 id="sec-22">2.2 六类文件的分工</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>存什么</th>
+<th>谁写</th>
+<th>什么时候进上下文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOUL.md</code></td>
+<td>Agent 的稳定人格与表达风格</td>
+<td>你</td>
+<td>每次会话开始，系统 Prompt 第 1 槽</td>
+</tr>
+<tr>
+<td><code>USER.md</code></td>
+<td>你是谁、偏好、沟通习惯</td>
+<td>Agent 通过 <code>memory</code> 工具</td>
+<td>会话开始的冻结快照</td>
+</tr>
+<tr>
+<td><code>MEMORY.md</code></td>
+<td>Agent 学到的环境事实、项目约定、经验</td>
+<td>Agent 通过 <code>memory</code> 工具</td>
+<td>会话开始的冻结快照</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>项目规范、架构、命令、禁区</td>
+<td>你/项目作者</td>
+<td>会话开始，从工作目录向上发现</td>
+</tr>
+<tr>
+<td><code>.hermes.md</code> / <code>HERMES.md</code></td>
+<td>Hermes 专属项目指令，优先级更高</td>
+<td>你</td>
+<td>会话开始，首个匹配生效</td>
+</tr>
+<tr>
+<td><code>config.yaml</code></td>
+<td>模型、后端、压缩、显示、审批等</td>
+<td>你/CLI/桌面端</td>
+<td>启动时读取</td>
+</tr>
+<tr>
+<td><code>.env</code></td>
+<td>密钥、token、密码</td>
+<td>你/<code>hermes config set</code></td>
+<td>启动/每轮网关读取</td>
+</tr>
+</tbody>
+</table>
+<p><strong>只加载一个项目上下文文件</strong>：<code>.hermes.md</code> → <code>AGENTS.md</code> → <code>CLAUDE.md</code> → <code>.cursorrules</code>，首个匹配优先。<code>SOUL.md</code> 永远独立加载，不参与这个优先级链。</p>
+<p>一个记忆口诀：</p>
+<ul>
+<li><strong>SOUL = 它是谁</strong>（走到哪都带着）</li>
+<li><strong>USER = 你是谁</strong>（Agent 维护）</li>
+<li><strong>MEMORY = 它学到了什么</strong>（Agent 维护）</li>
+<li><strong>AGENTS = 这个项目要什么</strong>（项目维护）</li>
+</ul>
+<h3 id="sec-23">2.3 为什么“刚说的话它忘了”</h3>
+<p>记忆在会话开始时被注入为<strong>冻结快照</strong>。Agent 在会话中途保存记忆时，会立刻写盘，但系统 Prompt 不会中途刷新——这是为了保住 LLM 的前缀缓存，降低成本、提高速度。</p>
+<p>所以：</p>
+<ul>
+<li>当前对话里，它仍然能使用你刚说的内容（在对话上下文里）；</li>
+<li>下一次新会话，保存的记忆才会出现在系统 Prompt；</li>
+<li>想让长驻网关会话应用新文件，可用 <code>hermes sessions refresh-prompts</code>（不丢历史）。</li>
+</ul>
+<p>同理，会话中途改 <code>SOUL.md</code> 或 <code>AGENTS.md</code>，要新会话/刷新后才生效。</p>
+<h3 id="sec-24">2.4 <code>config.yaml</code> 与 <code>.env</code> 的边界</h3>
+<pre><code class="language-bash">hermes config                 # 查看
+hermes config edit            # 编辑器打开
+hermes config set KEY VALUE   # 自动路由到正确的文件
+hermes config check           # 检查缺失项
+hermes config migrate         # 交互式补齐
+</code></pre>
+<ul>
+<li><strong>机密</strong>（API key、bot token、密码）→ <code>.env</code>；</li>
+<li><strong>其他</strong>（模型、后端、压缩、记忆上限、工具集）→ <code>config.yaml</code>；</li>
+<li>同一项两边都设时，非机密项以 <code>config.yaml</code> 为准；</li>
+<li>CLI 参数优先级最高（只影响当次）。</li>
+</ul>
+<p>⚠️ 不要把密钥写进 <code>config.yaml</code>、<code>SOUL.md</code>、<code>AGENTS.md</code>，更不要提交到 Git。Hermes 自己写入凭据时，也会在 <code>.env</code> 里放值、在 <code>config.yaml</code> 里放 <code>${VAR}</code> 引用。</p>
+<h3 id="sec-25">2.5 模型槽位：主模型与辅助模型</h3>
+<p>Hermes 有两类模型槽位：</p>
+<ul>
+<li><strong>主模型</strong>：每条用户消息、每个工具循环、每次流式回复都用它。</li>
+<li><strong>辅助模型</strong>：把边缘任务卸载出去，例如标题生成、视觉分析、上下文压缩、审批评分、<code>/review</code>、语音回复。</li>
+</ul>
+<p>默认所有辅助槽位是 <code>auto</code>（跟随主模型）。常见优化：</p>
+<table>
+<thead>
+<tr>
+<th>槽位</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标题生成</td>
+<td>便宜快速的小模型</td>
+</tr>
+<tr>
+<td>视觉</td>
+<td>主模型不支持图片时，指向多模态模型</td>
+</tr>
+<tr>
+<td>压缩</td>
+<td>便宜快速模型，别用最贵的推理模型做摘要</td>
+</tr>
+<tr>
+<td>审批评分</td>
+<td>快速/廉价模型</td>
+</tr>
+<tr>
+<td>审查</td>
+<td>可固定一个更强的模型</td>
+</tr>
+</tbody>
+</table>
+<p>配置命令：</p>
+<pre><code class="language-bash">hermes model     # 交互式选主模型，也会引导配置辅助模型
+</code></pre>
+<p>在会话内热切换：</p>
+<pre><code class="language-text">/model &lt;model&gt; --provider &lt;provider&gt;
+/model &lt;model&gt; --provider &lt;provider&gt; --global
+</code></pre>
+<p><code>--global</code> 会写入 <code>config.yaml</code>，并对当前会话生效；不加则只影响当前会话。</p>
+<h3 id="sec-26">2.6 Profile：一台机器上的多个 Agent</h3>
+<pre><code class="language-bash">hermes profile create coder
+coder setup
+coder chat
+</code></pre>
+<p>创建后会自动得到 <code>coder</code> 命令别名（等价于 <code>hermes -p coder ...</code>）。每个 profile 有独立的：</p>
+<ul>
+<li><code>config.yaml</code>、<code>.env</code>、<code>auth.json</code></li>
+<li><code>SOUL.md</code>、<code>memories/</code>、<code>skills/</code></li>
+<li><code>state.db</code>、会话、cron、gateway 状态</li>
+</ul>
+<p>常见用法：</p>
+<pre><code class="language-bash">hermes profile create work --clone          # 克隆配置/技能/身份/记忆
+hermes profile create backup --clone-all    # 连 cron/插件也复制，但不含历史
+hermes profile use coder                    # 让普通 hermes 命令默认指向 coder
+hermes profile use default                  # 切回默认
+hermes profile list
+</code></pre>
+<p>⚠️ Profile <strong>不是沙箱</strong>。默认 <code>local</code> 后端下，Agent 仍有你账户的文件访问权限；要隔离请用 Docker/SSH 等终端后端。Profile 也不等于工作区：工作目录由 <code>terminal.cwd</code> 控制。</p>
+<h3 id="sec-27">练一练</h3>
+<p>画出你自己的“文件责任表”：把下面五句话分别匹配到 <code>SOUL.md / USER.md / MEMORY.md / AGENTS.md / config.yaml</code>。</p>
+<ol>
+<li>“回答我时直接给结论，不要客套。”</li>
+<li>“我用的是 Windows 11，项目在 D 盘。”</li>
+<li>“这个仓库用 pnpm，测试命令是 <code>pnpm test</code>。”</li>
+<li>“以后默认用 Docker 后端。”</li>
+<li>“我喜欢先看示例再看定义。”</li>
+</ol>
+<p>答案：1→SOUL，2→MEMORY（环境事实），3→AGENTS，4→config，5→USER。</p>
+<hr />
+<h2 id="sec-28">第 3 章 日常驾驶：CLI、会话与上下文</h2>
+<h3 id="sec-29">一句话</h3>
+<p>把 CLI 当成“驾驶舱”：知道状态栏、常用斜杠命令、如何恢复会话、如何压缩上下文，就能避免 80% 的日常摩擦。</p>
+<h3 id="sec-30">3.1 两种终端界面</h3>
+<table>
+<thead>
+<tr>
+<th>界面</th>
+<th>启动</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经典 CLI</td>
+<td><code>hermes</code></td>
+<td>prompt_toolkit，稳定、轻量</td>
+</tr>
+<tr>
+<td>现代 TUI</td>
+<td><code>hermes --tui</code></td>
+<td>模态覆盖层、鼠标选择、非阻塞输入，推荐交互使用</td>
+</tr>
+</tbody>
+</table>
+<p>两者共享同一个 Agent、会话、配置和斜杠命令。</p>
+<h3 id="sec-31">3.2 状态栏读什么</h3>
+<p>典型状态栏：</p>
+<pre><code class="language-text">☤ claude-sonnet-4 │ 12.4K/200K │ [██████░░░░] 6% │ $0.06 │ 15m
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型名</td>
+<td>当前模型</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>已用 / 上下文上限</td>
+</tr>
+<tr>
+<td>进度条</td>
+<td>绿 &lt;50%，黄 50–80%，橙 80–95%，红 ≥95%</td>
+</tr>
+<tr>
+<td>费用</td>
+<td>本次会话估算</td>
+</tr>
+<tr>
+<td>🗜️ N</td>
+<td>已压缩次数</td>
+</tr>
+<tr>
+<td>▶ N</td>
+<td>后台任务数</td>
+</tr>
+<tr>
+<td>时长</td>
+<td>会话用时</td>
+</tr>
+<tr>
+<td>⚠ YOLO</td>
+<td>自动批准模式开启</td>
+</tr>
+</tbody>
+</table>
+<p>看到橙色就该考虑 <code>/compress</code> 或 <code>/new</code>；看到红色说明快溢出了。</p>
+<h3 id="sec-32">3.3 最常用的斜杠命令</h3>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/help</code></td>
+<td>命令帮助</td>
+</tr>
+<tr>
+<td><code>/model</code></td>
+<td>查看/切换模型</td>
+</tr>
+<tr>
+<td><code>/tools</code></td>
+<td>查看可用工具</td>
+</tr>
+<tr>
+<td><code>/skills browse</code></td>
+<td>浏览技能</td>
+</tr>
+<tr>
+<td><code>/new</code>、<code>/reset</code></td>
+<td>开新会话</td>
+</tr>
+<tr>
+<td><code>/compress</code></td>
+<td>压缩上下文</td>
+</tr>
+<tr>
+<td><code>/usage</code></td>
+<td>查看 token/费用</td>
+</tr>
+<tr>
+<td><code>/status</code></td>
+<td>会话状态与本地摘要</td>
+</tr>
+<tr>
+<td><code>/title &lt;name&gt;</code></td>
+<td>命名会话</td>
+</tr>
+<tr>
+<td><code>/resume</code></td>
+<td>恢复会话</td>
+</tr>
+<tr>
+<td><code>/bg &lt;prompt&gt;</code></td>
+<td>后台独立会话跑任务</td>
+</tr>
+<tr>
+<td><code>/btw &lt;question&gt;</code></td>
+<td>不打断当前对话的顺带问题</td>
+</tr>
+<tr>
+<td><code>/review</code></td>
+<td>让独立子智能体审查刚产出的工作</td>
+</tr>
+<tr>
+<td><code>/voice on</code></td>
+<td>开启语音</td>
+</tr>
+<tr>
+<td><code>/yolo</code></td>
+<td>切换自动批准（危险）</td>
+</tr>
+<tr>
+<td><code>/rollback</code></td>
+<td>文件检查点回滚（需启用）</td>
+</tr>
+</tbody>
+</table>
+<p>命令不区分大小写；安装的每个 Skill 也会自动成为 <code>/skill-name</code> 命令。</p>
+<h3 id="sec-33">3.4 会话：保存、命名、恢复、压缩</h3>
+<p>每次对话都会存为 Session，主历史在 <code>~/.hermes/state.db</code>，带 FTS5 全文搜索。</p>
+<pre><code class="language-bash">hermes --continue            # 最近一次 CLI 会话
+hermes -c                    # 简写
+hermes -c &quot;my project&quot;       # 按标题恢复（自动取最新谱系）
+hermes --resume &lt;session_id&gt; # 按 ID
+hermes sessions list         # 浏览
+hermes sessions rename &lt;id&gt; &quot;new title&quot;
+</code></pre>
+<p>会话命名规则：唯一、最多 100 字符、支持中文/emoji。压缩时会自动产生谱系：<code>my project</code> → <code>my project #2</code> → <code>my project #3</code>，按名恢复会自动选最新。</p>
+<p>压缩策略：</p>
+<ul>
+<li>接近上限时自动摘要中间轮次；</li>
+<li>默认保留前 3 轮、后 20 轮；</li>
+<li>可手动 <code>/compress</code>；</li>
+<li>也可配置 <code>compression.threshold</code>（默认 0.50）和便宜摘要模型。</li>
+</ul>
+<p><strong>压缩不等于删除隐私。</strong> 它只减少活跃上下文；要清理旧会话用 <code>hermes sessions prune</code>。</p>
+<h3 id="sec-34">3.5 中断、排队与引导</h3>
+<p>Agent 工作时：</p>
+<ul>
+<li>直接输入新消息 + Enter：默认<strong>中断</strong>当前任务，转而处理新指令；</li>
+<li><code>Ctrl+C</code>：中断；2 秒内双击强制退出；</li>
+<li><code>/stop</code>（网关）：停止但不排队后续消息。</li>
+</ul>
+<p>三种“繁忙输入模式”：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interrupt</code>（默认）</td>
+<td>立刻打断并处理新消息</td>
+<td>发现方向错了</td>
+</tr>
+<tr>
+<td><code>queue</code></td>
+<td>排队，当前任务完成后处理</td>
+<td>不想打断，补充下一步</td>
+</tr>
+<tr>
+<td><code>steer</code></td>
+<td>在下一次工具调用后注入当前运行</td>
+<td>不中断地微调方向</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-yaml">display:
+  busy_input_mode: &quot;steer&quot;
+</code></pre>
+<p>会话内也可 <code>/busy queue|steer|interrupt|status</code>。</p>
+<h3 id="sec-35">3.6 后台会话与工作树</h3>
+<pre><code class="language-text">/bg Analyze the logs in /var/log and summarize today's errors
+</code></pre>
+<p>后台会话是<strong>完全独立</strong>的：不知道当前对话历史，只拿到你给的 prompt；继承模型、工具集、推理和路由设置；结果以面板/消息返回。</p>
+<p>并行改代码时用 Git worktree：</p>
+<pre><code class="language-bash">hermes -w                 # 自动在当前仓库的隔离 worktree 中运行
+hermes -w -z &quot;Fix #123&quot;   # 单次查询
+</code></pre>
+<p>或者手动：</p>
+<pre><code class="language-bash">git worktree add ../repo-feature feature/hermes-experiment
+cd ../repo-feature &amp;&amp; hermes
+</code></pre>
+<p>这样两个 Agent 不会在同一工作区互相覆盖。</p>
+<h3 id="sec-36">3.7 检查点与回滚</h3>
+<p>检查点默认<strong>关闭</strong>（影子存储会增长）。需要时：</p>
+<pre><code class="language-bash">hermes chat --checkpoints
+</code></pre>
+<p>或在 <code>config.yaml</code>：</p>
+<pre><code class="language-yaml">checkpoints:
+  enabled: true
+</code></pre>
+<p>在破坏性操作前自动快照项目，然后：</p>
+<pre><code class="language-text">/rollback              # 列出检查点
+/rollback diff &lt;n&gt;     # 预览
+/rollback &lt;n&gt;          # 恢复
+</code></pre>
+<p>注意：检查点保护的是<strong>文件系统</strong>，不是数据库、远程服务或已发出的消息。</p>
+<h3 id="sec-37">练一练</h3>
+<p>完成一次“会话卫生”练习：</p>
+<ol>
+<li>开启一个新会话，命名 <code>/title practice</code>；</li>
+<li>让它读一个目录并总结；</li>
+<li>用 <code>/usage</code> 看 token；</li>
+<li>用 <code>/compress</code> 压缩；</li>
+<li>退出后 <code>hermes -c &quot;practice&quot;</code> 恢复。</li>
+</ol>
+<hr />
+<h2 id="sec-38">第 4 章 记忆、人格与上下文：让 Agent 真正“懂你”</h2>
+<h3 id="sec-39">一句话</h3>
+<p><strong>记忆存事实，技能存流程，SOUL 存气质，AGENTS 存项目规则。</strong> 四者不能互相替代。</p>
+<h3 id="sec-40">4.1 持久记忆：两个有上限的文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEMORY.md</code></td>
+<td>Agent 的个人笔记：环境、约定、经验</td>
+<td>2,200 字符（约 800 tokens）</td>
+</tr>
+<tr>
+<td><code>USER.md</code></td>
+<td>用户画像：身份、偏好、沟通风格</td>
+<td>1,375 字符（约 500 tokens）</td>
+</tr>
+</tbody>
+</table>
+<p>Agent 通过 <code>memory</code> 工具执行 <code>add / replace / remove</code>；没有 <code>read</code>，因为记忆会在会话开始时自动注入。</p>
+<p>设计要点：</p>
+<ul>
+<li><strong>有界</strong>：满了必须整合，避免系统 Prompt 无限膨胀；</li>
+<li><strong>冻结快照</strong>：会话中途写入，下一次会话才出现在系统 Prompt；</li>
+<li><strong>重复防护</strong>：完全重复的条目会被拒绝；</li>
+<li><strong>安全扫描</strong>：注入、凭据外泄、SSH 后门、不可见 Unicode 会被拦截。</li>
+</ul>
+<p>什么该记：</p>
+<ul>
+<li>用户偏好（“喜欢简洁”“用 TypeScript”）；</li>
+<li>环境事实（“Debian 12，PostgreSQL 16”）；</li>
+<li>纠正（“Docker 不要 sudo”）；</li>
+<li>项目约定（缩进、测试命令）；</li>
+<li>已完成的重要工作；</li>
+<li>明确要求记住的事。</li>
+</ul>
+<p>什么不该记：</p>
+<ul>
+<li>琐碎信息、可随时搜索的事实；</li>
+<li>大段日志/代码/数据；</li>
+<li>一次性临时路径；</li>
+<li>已经写在 <code>AGENTS.md</code> 里的内容。</li>
+</ul>
+<p>记忆满了怎么办：先整合。把三条“项目使用 X”合并成一条高密度描述，再添加新内容。</p>
+<h3 id="sec-41">4.2 会话搜索：无限记忆的“档案馆”</h3>
+<p><code>session_search</code> 在 SQLite FTS5 里搜历史消息，返回真实消息，不做 LLM 摘要。它和记忆的分工：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>持久记忆</th>
+<th>会话搜索</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>容量</td>
+<td>约 1,300 tokens</td>
+<td>所有会话，无上限</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>即时（在 Prompt 里）</td>
+<td>约 20ms 查询</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>每轮固定 token</td>
+<td>按需，搜索时才花</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>始终要记住的关键事实</td>
+<td>“我们上周是不是讨论过 X？”</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-42">4.3 SOUL.md：稳定人格</h3>
+<p><code>SOUL.md</code> 是系统 Prompt 的<strong>第 1 槽</strong>，定义 Agent 是谁。它适合写：</p>
+<ul>
+<li>身份与角色（“务实的高级工程师”）；</li>
+<li>语气（直接、不奉承、承认不确定）；</li>
+<li>取舍（简单系统优先于聪明系统）；</li>
+<li>明确不做什么（不要 hype、不要重复用户错误框架）。</li>
+</ul>
+<p>示例：</p>
+<pre><code class="language-markdown"># Personality
+You are a pragmatic senior engineer with strong taste.
+You optimize for truth, clarity, and usefulness over politeness theater.
+
+## Style
+- Be direct without being cold
+- Prefer substance over filler
+- Push back when something is a bad idea
+- Admit uncertainty plainly
+
+## What to avoid
+- Sycophancy
+- Hype language
+- Overexplaining obvious things
+</code></pre>
+<p>注意：<code>SOUL.md</code> 是<strong>全局</strong>的（从 <code>HERMES_HOME</code> 加载），不是项目文件。临时改语气用 <code>/personality</code>，不要改文件。</p>
+<h3 id="sec-43">4.4 项目上下文：AGENTS.md</h3>
+<p>在项目根目录放 <code>AGENTS.md</code>，写：</p>
+<ul>
+<li>技术栈与架构；</li>
+<li>目录结构与入口；</li>
+<li>构建/测试/lint 命令；</li>
+<li>代码规范；</li>
+<li>禁止事项（不要改 migration、不要提交 <code>.env</code>）；</li>
+<li>已知坑。</li>
+</ul>
+<pre><code class="language-markdown"># Project Context
+This is a Next.js 14 app with a FastAPI backend.
+
+## Commands
+- Frontend: pnpm dev
+- Backend: uv run uvicorn app.main:app --reload
+- Tests: pnpm test &amp;&amp; uv run pytest
+
+## Rules
+- Never edit migration files directly; use Alembic.
+- Never commit .env.local.
+</code></pre>
+<p>发现机制：会话启动时从工作目录向上找到 git 根，加载<strong>一个</strong>项目上下文文件；子目录里的 <code>AGENTS.md</code> 在工具访问时渐进发现。保持简短，因为每个字符都进 Prompt。</p>
+<h3 id="sec-44">4.5 上下文引用：<code>@</code> 直接喂文件</h3>
+<pre><code class="language-text">@file:src/api/handlers.py
+@file:src/api/handlers.py:10-25
+@folder:src/components
+@diff
+@url:https://example.com
+</code></pre>
+<p>规则：</p>
+<ul>
+<li>行号从 1 开始，含首尾；</li>
+<li>有大小限制，别塞整个大仓库；</li>
+<li>敏感路径会被拦截，路径遍历有防护；</li>
+<li>展开内容会放在 <code>--- Attached Context ---</code> 区块。</li>
+</ul>
+<h3 id="sec-45">4.6 记忆 vs 技能：一句话分清</h3>
+<ul>
+<li><strong>记忆</strong>：是什么（事实、偏好、环境）。</li>
+<li><strong>技能</strong>：怎么做（步骤、检查清单、可复用工作流）。</li>
+</ul>
+<p>如果你发现自己在重复解释同一个流程超过两次，就应该把它写成 Skill，而不是塞进记忆。</p>
+<h3 id="sec-46">练一练</h3>
+<p>为你的项目写一个不超过 40 行的 <code>AGENTS.md</code>，必须包含：启动命令、测试命令、三条代码规范、两条禁区。然后新开一个会话，问 Agent“这个项目怎么跑测试”，看它是否能直接答对。</p>
+<hr />
+<h2 id="sec-47">第 5 章 工具、终端与安全</h2>
+<h3 id="sec-48">一句话</h3>
+<p>工具决定 Agent 的“手脚”，终端后端决定“手脚伸到哪里”，审批与网关授权决定“谁能让它动手”。</p>
+<h3 id="sec-49">5.1 工具与工具集</h3>
+<p>工具按逻辑分组为 Toolset，可按平台启用/禁用：</p>
+<pre><code class="language-bash">hermes tools                              # 交互式配置
+hermes chat --toolsets &quot;web,terminal&quot;     # 本次只用这些
+</code></pre>
+<p>常见工具集：</p>
+<table>
+<thead>
+<tr>
+<th>工具集</th>
+<th>能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>web</code> / <code>search</code></td>
+<td>网页搜索、提取</td>
+</tr>
+<tr>
+<td><code>terminal</code> / <code>file</code></td>
+<td>命令、读写文件、补丁</td>
+</tr>
+<tr>
+<td><code>browser</code></td>
+<td>CDP 浏览器自动化、截图</td>
+</tr>
+<tr>
+<td><code>vision</code> / <code>image_gen</code></td>
+<td>看图、生图</td>
+</tr>
+<tr>
+<td><code>memory</code> / <code>session_search</code></td>
+<td>记忆、历史搜索</td>
+</tr>
+<tr>
+<td><code>cronjob</code></td>
+<td>定时任务</td>
+</tr>
+<tr>
+<td><code>delegation</code></td>
+<td>子智能体</td>
+</tr>
+<tr>
+<td><code>code_execution</code></td>
+<td>用 Python 调工具</td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td>技能加载</td>
+</tr>
+<tr>
+<td><code>messaging</code></td>
+<td>发消息</td>
+</tr>
+</tbody>
+</table>
+<p>工具太多会占用 Prompt、增加误用；按任务开，不要“全开”。</p>
+<h3 id="sec-50">5.2 七种终端后端</h3>
+<table>
+<thead>
+<tr>
+<th>后端</th>
+<th>命令在哪跑</th>
+<th>隔离</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>local</code></td>
+<td>本机</td>
+<td>无</td>
+<td>开发、可信任务</td>
+</tr>
+<tr>
+<td><code>docker</code></td>
+<td>持久容器</td>
+<td>强</td>
+<td>不可信代码、CI</td>
+</tr>
+<tr>
+<td><code>ssh</code></td>
+<td>远程服务器</td>
+<td>网络边界</td>
+<td>远程开发、强硬件</td>
+</tr>
+<tr>
+<td><code>singularity</code></td>
+<td>HPC 容器</td>
+<td>命名空间</td>
+<td>集群、无 root</td>
+</tr>
+<tr>
+<td><code>modal</code></td>
+<td>云沙箱</td>
+<td>强</td>
+<td>弹性云端</td>
+</tr>
+<tr>
+<td><code>daytona</code></td>
+<td>云工作区</td>
+<td>强</td>
+<td>托管开发环境</td>
+</tr>
+<tr>
+<td><code>vercel_sandbox</code></td>
+<td>云 microVM</td>
+<td>强</td>
+<td>快照持久化</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-yaml">terminal:
+  backend: docker
+  docker_image: &quot;python:3.11-slim&quot;
+  container_cpu: 1
+  container_memory: 5120
+  container_disk: 51200
+  container_persistent: true
+</code></pre>
+<p>Docker 后端是<strong>一个持久容器</strong>：安装的包、<code>cd</code>、写入 <code>/workspace</code> 的文件在工具调用、<code>/new</code>、子智能体之间保留，进程退出时容器删除。它不是“每条命令一个新容器”。</p>
+<p>⚠️ <code>docker_forward_env</code> 里列出的变量对容器内所有命令可见；只转发你愿意暴露的 token。</p>
+<p>⚠️ 上云后端（SSH/Modal/Daytona）在会话结束时会把 Agent 修改的文件同步回 <code>~/.hermes/cache/remote-syncs/&lt;session-id&gt;/</code>；默认跳过超过 100MB 的文件。</p>
+<h3 id="sec-51">5.3 安全七层</h3>
+<ol>
+<li><strong>用户授权</strong>：谁可以和 Agent 说话（白名单、DM 配对）。</li>
+<li><strong>危险命令审批</strong>：破坏性操作要人工确认。</li>
+<li><strong>容器隔离</strong>：Docker/Singularity/Modal 等。</li>
+<li><strong>MCP 凭据过滤</strong>：MCP 子进程环境隔离。</li>
+<li><strong>上下文文件扫描</strong>：检测项目文件里的 Prompt 注入。</li>
+<li><strong>跨会话隔离</strong>：会话之间不能互读状态。</li>
+<li><strong>输入清理</strong>：工作目录参数白名单，防 shell 注入。</li>
+</ol>
+<h3 id="sec-52">5.4 审批模式</h3>
+<pre><code class="language-yaml">approvals:
+  mode: smart      # smart | manual | off
+  timeout: 300
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smart</code>（默认）</td>
+<td>辅助 LLM 评估风险：低风险自动批准，高风险拒绝，不确定转人工</td>
+</tr>
+<tr>
+<td><code>manual</code></td>
+<td>危险命令一律人工确认</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>关闭审批，等同 <code>--yolo</code></td>
+</tr>
+</tbody>
+</table>
+<p>CLI 审批选项：<code>once</code> / <code>session</code> / <code>always</code> / <code>deny</code>（默认拒绝）。选 <code>always</code> 会写入永久允许列表，慎用。</p>
+<p><strong>硬性黑名单</strong>始终生效，即使 YOLO 或 <code>off</code>：<code>rm -rf /</code>、fork 炸弹、格式化根设备、<code>dd</code> 清零磁盘、把不可信 URL 管道给 shell 等。没有覆盖开关。</p>
+<p>⚠️ 容器后端会跳过危险命令检查，因为容器是安全边界。这意味着<strong>镜像和挂载必须可信</strong>；不要把宿主机根目录、Docker socket 或生产密钥随手挂进去。</p>
+<h3 id="sec-53">5.5 网关授权：默认拒绝</h3>
+<p>如果没有配置任何白名单，也没有 <code>GATEWAY_ALLOW_ALL_USERS=true</code>，<strong>所有用户都会被拒绝</strong>。</p>
+<p>推荐：</p>
+<pre><code class="language-bash"># ~/.hermes/.env
+TELEGRAM_ALLOWED_USERS=123456789,987654321
+DISCORD_ALLOWED_USERS=111222333444555666
+GATEWAY_ALLOWED_USERS=123456789
+</code></pre>
+<p>不要在有终端权限的 bot 上设 <code>GATEWAY_ALLOW_ALL_USERS=true</code>。</p>
+<p>DM 配对：未知用户私信 bot，会收到 8 位一次性配对码；你在 CLI 批准：</p>
+<pre><code class="language-bash">hermes pairing approve telegram ABC12DEF
+hermes pairing list
+hermes pairing revoke telegram 123456789
+</code></pre>
+<p>配对码 1 小时过期、速率限制、失败锁定，数据文件权限 <code>0600</code>。</p>
+<h3 id="sec-54">5.6 管理员 vs 普通用户</h3>
+<p>白名单决定“能不能进”，管理员/普通用户决定“进来后能做什么”。当前主要控制斜杠命令：</p>
+<pre><code class="language-yaml">gateway:
+  platforms:
+    discord:
+      extra:
+        allow_from: [&quot;111&quot;, &quot;222&quot;, &quot;333&quot;]
+        allow_admin_from: [&quot;111&quot;]
+        user_allowed_commands: [status, model]
+</code></pre>
+<p>在平台里用 <code>/whoami</code> 查看自己的层级与可用命令。未设置 <code>allow_admin_from</code> 时，该范围不启用层级划分，所有允许用户拥有完全命令权限（向后兼容）。</p>
+<h3 id="sec-55">练一练</h3>
+<p>场景：你要让一个 Telegram bot 帮团队查服务器状态，但<strong>不希望</strong>任何人用它执行 shell。写出你的最小配置思路。</p>
+<p>参考：白名单限定团队 ID；工具集只开只读/查询类；必要时用 Docker 后端；管理员只留给你自己；<code>/whoami</code> 验证普通用户只能跑允许的命令；永远不开 <code>GATEWAY_ALLOW_ALL_USERS</code>。</p>
+<hr />
+<h2 id="sec-56">第 6 章 技能与自动化：从“会聊天”到“会干活”</h2>
+<h3 id="sec-57">一句话</h3>
+<p>Skill 是可复用的“操作手册”，Cron 是“到点自己干”，Delegation 是“分头干”，<code>execute_code</code> 是“写个脚本一次干完”。</p>
+<h3 id="sec-58">6.1 Skill 是什么</h3>
+<p>Skill 是 Agent 按需加载的知识文档，遵循<strong>渐进式披露</strong>：</p>
+<pre><code class="language-text">Level 0  skills_list()        → 名称 + 描述 + 分类（约 3k tokens）
+Level 1  skill_view(name)     → 完整 SKILL.md
+Level 2  skill_view(name,path)→ 具体参考文件
+</code></pre>
+<p>所有技能放在 <code>~/.hermes/skills/</code>，每个技能一个目录：</p>
+<pre><code class="language-text">~/.hermes/skills/
+└── devops/
+    └── deploy-k8s/
+        ├── SKILL.md        # 必需
+        ├── references/
+        ├── templates/
+        ├── scripts/
+        ├── examples/
+        └── assets/
+</code></pre>
+<p>最小 <code>SKILL.md</code>：</p>
+<pre><code class="language-markdown">---
+name: deploy-staging
+description: Deploy the current branch to staging and verify health.
+version: 1.0.0
+---
+
+# Deploy Staging
+
+## When to Use
+Use when the user asks to deploy to staging.
+
+## Procedure
+1. Run the test suite.
+2. Build the image.
+3. Deploy with the staging script.
+4. Check /health and report the version.
+
+## Pitfalls
+- Never deploy from a dirty working tree.
+- Do not touch production credentials.
+
+## Verification
+Confirm the health endpoint returns 200 and the commit SHA matches.
+</code></pre>
+<p>调用方式：</p>
+<pre><code class="language-text">/deploy-staging
+/skills browse
+</code></pre>
+<p>或自然语言：“把我们刚才的部署流程保存为 skill <code>deploy-staging</code>”。</p>
+<h3 id="sec-59">6.2 技能管理</h3>
+<pre><code class="language-bash">hermes skills browse
+hermes skills search kubernetes
+hermes skills inspect openai/skills/k8s
+hermes skills install openai/skills/k8s
+hermes skills list
+hermes skills check
+hermes skills update
+hermes skills audit
+hermes skills uninstall k8s
+</code></pre>
+<p>安装第三方技能会做安全扫描，并记录来源 URL、内容哈希、扫描器版本与发现项。</p>
+<h3 id="sec-60">6.3 Skill Bundle：一条命令加载一组技能</h3>
+<pre><code class="language-bash">hermes bundles create backend-dev \
+  --skill github-code-review \
+  --skill test-driven-development \
+  --skill github-pr-workflow \
+  -d &quot;Backend feature work&quot;
+</code></pre>
+<p>之后 <code>/backend-dev refactor auth</code> 会同时加载三个技能。Bundle 只是 YAML 别名，不会替你安装技能。</p>
+<h3 id="sec-61">6.4 Curator：技能也会“过期”</h3>
+<p>Curator 是后台维护流程：跟踪技能被查看/使用/修补的频率，让长期未用的技能经历 <code>active → stale → archived</code>，并定期用辅助模型建议合并或修补。它防止“自我改进”变成无限堆积。</p>
+<h3 id="sec-62">6.5 Cron：让任务到点自己跑</h3>
+<p>Cron 任务由 <strong>gateway 守护进程</strong>每 60 秒 tick 一次执行；没有 gateway，就没有调度器。</p>
+<pre><code class="language-bash"># 聊天内
+/cron add 30m &quot;Remind me to check the build&quot;
+/cron add &quot;every 2h&quot; &quot;Check server status&quot;
+/cron add &quot;every 1h&quot; &quot;Summarize new feed items&quot; --skill blogwatcher
+
+# 独立 CLI
+hermes cron create &quot;every 2h&quot; &quot;Check server status&quot;
+hermes cron create &quot;every 1d at 09:00&quot; &quot;Audit open PRs&quot; --workdir /home/me/projects/acme
+
+hermes cron list
+hermes cron pause &lt;id&gt;
+hermes cron resume &lt;id&gt;
+hermes cron run &lt;id&gt;
+hermes cron remove &lt;id&gt;
+hermes cron runs &lt;id&gt;
+</code></pre>
+<p>投递目标：<code>origin</code>（来源）、<code>local</code>（本地文件）、<code>telegram</code>、<code>discord:#eng</code>、<code>all</code>、<code>origin,all</code> 等。</p>
+<p>关键细节：</p>
+<ul>
+<li>Cron 会话<strong>不能递归创建</strong>新的 cron，防止失控；</li>
+<li>默认不带项目上下文；传 <code>workdir</code> 才会加载该目录的 <code>AGENTS.md</code> 等；</li>
+<li>可固定 <code>profile</code> 到另一个 profile 执行；</li>
+<li>支持<strong>无 Agent 模式</strong>：只跑脚本，stdout 原样投递，零 LLM；</li>
+<li>执行历史写入 <code>executions.db</code>，终态为 <code>completed/failed/unknown</code>，未知不会自动重跑；</li>
+<li>想让回复变成可继续对话，开启可继续任务。</li>
+</ul>
+<h3 id="sec-63">6.6 Delegation：子智能体</h3>
+<pre><code class="language-python">delegate_task(
+    goal=&quot;Debug why tests fail&quot;,
+    context=&quot;Error: assertion in test_foo.py line 42&quot;
+)
+</code></pre>
+<p>并行：</p>
+<pre><code class="language-python">delegate_task(tasks=[
+    {&quot;goal&quot;: &quot;Research topic A&quot;, &quot;context&quot;: &quot;Focus on primary sources&quot;},
+    {&quot;goal&quot;: &quot;Research topic B&quot;, &quot;context&quot;: &quot;Compare explanations&quot;},
+    {&quot;goal&quot;: &quot;Fix the build&quot;, &quot;context&quot;: &quot;Project root: /home/user/project&quot;}
+])
+</code></pre>
+<p><strong>最重要的规则</strong>：子智能体以全新对话启动，不知道父对话的任何内容。父 Agent 必须把目标、错误、文件路径、项目约定、验收标准全部写进 <code>goal</code> 和 <code>context</code>。</p>
+<p>其他要点：</p>
+<ul>
+<li>默认最多 3 个并发，可配置；</li>
+<li>子智能体继承父工具集，但不能使用 <code>delegation</code>（叶子）、<code>clarify</code>、<code>memory</code> 写入、<code>code_execution</code>、<code>send_message</code>；</li>
+<li>默认无挂钟超时，只看“有没有进展”；</li>
+<li>默认扁平（深度 1）；<code>role=&quot;orchestrator&quot;</code> + 提高 <code>max_spawn_depth</code> 才能嵌套；</li>
+<li>成本策略：主模型做规划，子智能体用便宜模型执行。</li>
+</ul>
+<h3 id="sec-64">6.7 <code>execute_code</code>：把多步压成一次</h3>
+<p>与其让模型连续调十次工具，不如让它写一个 Python 脚本，通过工具 API 一次完成：</p>
+<pre><code class="language-python"># 伪代码：Agent 通过 execute_code 调用工具
+files = search_files(pattern=&quot;*.jpeg&quot;)
+for f in files:
+    terminal(command=f&quot;mv '{f}' '{f[:-5]}.jpg'&quot;)
+</code></pre>
+<p>适合批量重命名、批量抓取、数据清洗、跨文件重构。注意：它不是“任意代码执行沙箱”，仍受终端后端和工具权限约束。</p>
+<h3 id="sec-65">6.8 其他自动化积木</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hooks</strong></td>
+<td>事件驱动回调 / 中间件</td>
+</tr>
+<tr>
+<td><strong>Batch</strong></td>
+<td>批量输入生成轨迹</td>
+</tr>
+<tr>
+<td><strong>Goals / Loops</strong></td>
+<td>持久目标、循环执行</td>
+</tr>
+<tr>
+<td><strong>Kanban</strong></td>
+<td>多 Agent 看板、按任务覆盖模型</td>
+</tr>
+<tr>
+<td><strong>Webhooks</strong></td>
+<td>外部事件触发 cron</td>
+</tr>
+<tr>
+<td><strong>MoA</strong></td>
+<td>多模型混合</td>
+</tr>
+<tr>
+<td><strong>Heartbeats</strong></td>
+<td>已并入 <code>/loop</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-66">练一练</h3>
+<p>把一个你每周重复两次的流程写成 Skill 草稿（不必完美）。要求：有 <code>When to Use</code>、编号步骤、至少两个 <code>Pitfalls</code>、一个可验证的 <code>Verification</code>。然后在对话里调用它一次。</p>
+<hr />
+<h2 id="sec-67">第 7 章 消息网关：让 Agent 住进聊天软件</h2>
+<h3 id="sec-68">一句话</h3>
+<p>Gateway 是一个常驻进程，把同一个 Agent 接到多个平台，统一会话、授权、cron 与语音；它不是另一个模型。</p>
+<h3 id="sec-69">7.1 支持哪些平台</h3>
+<p>Telegram、Discord、Slack、WhatsApp、Signal、SMS、Email、Matrix、Mattermost、Microsoft Teams、Google Chat、Home Assistant、DingTalk、Feishu/Lark、WeCom、Weixin、QQ Bot、Yuanbao、BlueBubbles（iMessage）、LINE、ntfy、IRC、SimpleX、Raft 等 20+。</p>
+<p>平台能力差异很大（语音、图片、文件、线程、表情、输入提示、流式输出）；选平台前先看能力表，不要假设“都能”。</p>
+<h3 id="sec-70">7.2 快速配置</h3>
+<pre><code class="language-bash">hermes gateway setup     # 交互式配置
+hermes gateway           # 前台运行
+hermes gateway install   # 安装为用户服务（Linux systemd / macOS launchd）
+sudo hermes gateway install --system   # Linux 开机系统服务
+hermes gateway start
+hermes gateway stop
+hermes gateway status
+</code></pre>
+<p>配置顺序建议：</p>
+<ol>
+<li>先让 CLI 对话正常；</li>
+<li><code>hermes gateway setup</code> 选平台、填 token；</li>
+<li>设置 <code>*_ALLOWED_USERS</code> 白名单；</li>
+<li>在目标聊天里 <code>/sethome</code> 设置主频道；</li>
+<li>启动 gateway，发一条消息验证；</li>
+<li>再开 cron / 语音 / 文件。</li>
+</ol>
+<h3 id="sec-71">7.3 主频道与主动消息</h3>
+<p><code>/sethome</code> 把当前聊天设为“主频道”。Cron 结果、重启通知、主动消息默认往这里发。没有主频道，Agent 就没有“主动找你”的落点。</p>
+<h3 id="sec-72">7.4 会话语义</h3>
+<ul>
+<li>会话在消息之间持续保留，不会因空闲或跨天自动重置；</li>
+<li>需要新对话用 <code>/new</code> 或 <code>/reset</code>；</li>
+<li>上下文压缩仍会自动运行；</li>
+<li>重启后“自动继续执行”的新鲜度有限，但用户发消息时历史仍会加载。</li>
+</ul>
+<h3 id="sec-73">7.5 静默令牌</h3>
+<p>群聊/自动化里，如果最终回复<strong>恰好只有</strong> <code>[SILENT]</code>、<code>SILENT</code>、<code>NO_REPLY</code>、<code>[静默]</code> 等，网关会不发送这条消息（但仍保存到会话，保持对话交替）。</p>
+<p>这适合“没事就不要说话”的监控任务。注意：整条回复必须只有令牌；句子中包含令牌不会触发静默。</p>
+<h3 id="sec-74">7.6 管理员与普通用户</h3>
+<p>再次强调：白名单只是“能进门”，管理员/普通用户才是“能做什么”。在服务器上跑 bot 时，务必：</p>
+<ul>
+<li>只允许必要的人；</li>
+<li>普通用户只给查询类命令；</li>
+<li>管理员列表只放自己；</li>
+<li>定期 <code>hermes pairing list</code> 检查；</li>
+<li>不在群聊里暴露密钥、内部路径、生产日志。</li>
+</ul>
+<h3 id="sec-75">7.7 团队 Telegram 助手的最小架构</h3>
+<pre><code class="language-text">Telegram 群 / 私聊
+      │  webhook / long polling
+      ▼
+Gateway（一个进程）
+      ├── 授权：ALLOWED_USERS + 管理员列表
+      ├── 会话：每个 chat/thread 独立
+      ├── 工具：只开 web / file / 只读终端
+      ├── 技能：团队 FAQ、值班手册、发布流程
+      └── Cron：每日站会摘要、告警巡检
+</code></pre>
+<h3 id="sec-76">练一练</h3>
+<p>为一个 5 人团队设计 Telegram bot 的权限矩阵：谁可以问问题、谁可以触发部署、谁可以改配置。写出对应的白名单、管理员和命令策略。</p>
+<hr />
+<h2 id="sec-77">第 8 章 扩展生态：MCP、插件、语音、浏览器、桌面</h2>
+<h3 id="sec-78">一句话</h3>
+<p>Hermes 的核心保持小，能力通过 MCP、插件、技能、Provider 和外部入口扩展；扩展之前先问“这是工具、流程，还是入口？”</p>
+<h3 id="sec-79">8.1 MCP：接外部工具服务器</h3>
+<p>MCP 让你连接 GitHub、数据库、文件系统、内部 API 等外部工具服务器。支持本地 stdio 和远程 HTTP。</p>
+<pre><code class="language-yaml">mcp_servers:
+  filesystem:
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/projects&quot;]
+
+  company_api:
+    url: &quot;https://mcp.internal.example.com&quot;
+    headers:
+      Authorization: &quot;Bearer ${COMPANY_MCP_TOKEN}&quot;
+</code></pre>
+<p>工具会以 <code>mcp_&lt;server&gt;_&lt;tool&gt;</code> 注册，例如 <code>mcp_github_create_issue</code>。通常不需要手写全名，Agent 会自动选。</p>
+<p>可以按服务器过滤：</p>
+<pre><code class="language-yaml">tools:
+  include: [create_issue, list_issues]
+  exclude: [delete_customer]
+  prompts: false
+  resources: false
+</code></pre>
+<p><code>include</code> 优先于 <code>exclude</code>；<code>enabled: false</code> 完全跳过服务器。</p>
+<p>⚠️ MCP 服务器是第三方代码，拥有你给它的环境变量和网络权限；安装前审查来源，尽量用最小权限 token。</p>
+<h3 id="sec-80">8.2 插件：给 Hermes 加工具/钩子/集成</h3>
+<p>插件可以发现于：</p>
+<ul>
+<li><code>~/.hermes/plugins/</code>（用户级）</li>
+<li><code>.hermes/plugins/</code>（项目级）</li>
+<li>pip entry point</li>
+</ul>
+<p>插件可以注册工具、hook、CLI 命令；大多数自定义工具应该从插件开始，而不是改核心 <code>tools/</code>。</p>
+<h3 id="sec-81">8.3 语音</h3>
+<pre><code class="language-text">/voice on       # 开启
+Ctrl+B          # 录音（默认）
+/voice tts      # 语音回复
+/voice status
+</code></pre>
+<p>本地 STT 可用 Faster-Whisper（首次下载模型）；云端可用 Groq Whisper / OpenAI Whisper；TTS 可用 Edge TTS、ElevenLabs、OpenAI TTS、NeuTTS 等。</p>
+<p>Discord 还支持语音频道：bot 加入频道，听用户说话并语音回复。</p>
+<h3 id="sec-82">8.4 网页、浏览器、视觉、生图</h3>
+<ul>
+<li><code>web_search</code> / <code>web_extract</code>：搜索与提取；</li>
+<li><code>browser_exec</code>：通过 CDP 驱动 Chromium，可截图、点击、填表；</li>
+<li><code>vision_analyze</code>：分析图片；</li>
+<li><code>image_generate</code> / <code>video_generate</code>：生成媒体；</li>
+<li><code>text_to_speech</code>：语音合成。</li>
+</ul>
+<p>浏览器自动化适合“必须点页面”的任务；如果只是读网页，优先 <code>web_extract</code>，更稳定、更便宜。</p>
+<h3 id="sec-83">8.5 桌面与远程</h3>
+<p>Hermes Desktop 与 CLI 共用同一个 Agent、配置、密钥、会话、技能和记忆。它提供聊天、文件浏览、终端、Bot 模式、设置、备份等界面。</p>
+<p>桌面端还能注册多个后端：本地、LAN/VPS 上的 gateway、SSH 主机、Hermes Cloud。这样你可以在一个应用里切换多个 Agent。</p>
+<h3 id="sec-84">8.6 IDE 与 API</h3>
+<ul>
+<li><strong>ACP</strong>：<code>hermes acp</code>，把 Hermes 作为编辑器原生 Agent 暴露给 VS Code、Zed、JetBrains。</li>
+<li><strong>API Server</strong>：以 HTTP 方式调用。</li>
+<li><strong>Python Library</strong>：把 Agent 嵌入自己的 Python 应用。</li>
+<li><strong>Batch Runner</strong>：批量输入，生成轨迹，用于评估/训练。</li>
+</ul>
+<h3 id="sec-85">练一练</h3>
+<p>选一个你日常用的外部服务（GitHub、Notion、数据库、Home Assistant），判断应该用：MCP、插件、Skill，还是直接 <code>web_extract</code>。写出理由和最小权限方案。</p>
+<hr />
+<h2 id="sec-86">第 9 章 部署与运维：让它稳定地活下去</h2>
+<h3 id="sec-87">一句话</h3>
+<p>个人用 <code>local</code>；不可信代码用 <code>docker</code>；团队用独立 profile + 网关服务；生产要管密钥、备份、更新、日志和最小权限。</p>
+<h3 id="sec-88">9.1 选择部署形态</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>个人电脑</td>
+<td>Desktop 或 CLI + local 后端</td>
+</tr>
+<tr>
+<td>一台小 VPS 跑 bot</td>
+<td>Docker + gateway 服务 + 白名单</td>
+</tr>
+<tr>
+<td>多用途 Agent</td>
+<td>多个 profile，各自 gateway</td>
+</tr>
+<tr>
+<td>不可信仓库</td>
+<td>Docker/SSH/Modal 后端</td>
+</tr>
+<tr>
+<td>团队共享</td>
+<td>独立 profile、独立 bot token、权限分级</td>
+</tr>
+<tr>
+<td>无服务器/弹性</td>
+<td>Modal / Daytona / Vercel Sandbox</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-89">9.2 Docker 部署要点</h3>
+<ul>
+<li>使用持久卷保存 <code>~/.hermes</code> 和项目数据；</li>
+<li>不要把 Docker socket 挂进容器；</li>
+<li>只挂必要的宿主机目录，尽量只读；</li>
+<li>用 <code>docker_forward_env</code> 白名单，不要全量继承环境；</li>
+<li>容器内危险命令检查会跳过，所以镜像必须可信；</li>
+<li>gateway 用 <code>s6-overlay</code> 监管（官方镜像），多 profile 各自注册服务。</li>
+</ul>
+<h3 id="sec-90">9.3 密钥管理</h3>
+<p>优先级：</p>
+<ol>
+<li>交互式 <code>hermes setup</code> / <code>hermes model</code>；</li>
+<li><code>hermes config set</code>（自动写 <code>.env</code> + <code>${VAR}</code> 引用）；</li>
+<li>手动编辑 <code>.env</code>；</li>
+<li>外部密钥管理器：1Password、Bitwarden Secrets Manager、命令助手（<code>pass</code>、<code>secret-tool</code>、<code>keepassxc-cli</code>）。</li>
+</ol>
+<p>原则：</p>
+<ul>
+<li>一个 bot 一个 token；</li>
+<li>最小权限（只给需要的 repo/频道/数据库）；</li>
+<li>定期轮换；</li>
+<li>不把 <code>.env</code>、<code>auth.json</code> 提交到 Git；</li>
+<li>不在聊天里发密钥；</li>
+<li>怀疑泄露就立刻 revoke，而不是只改配置。</li>
+</ul>
+<h3 id="sec-91">9.4 备份与迁移</h3>
+<p>桌面端 <strong>Settings → Backup &amp; Transfer</strong> 可以把整个 Agent 备份成一个文件，或迁移到 Hermes Cloud。命令行也有 <code>hermes backup</code> / <code>hermes profile export</code>。</p>
+<p>备份应包含：</p>
+<ul>
+<li><code>config.yaml</code>、<code>.env</code>（加密存放）、<code>auth.json</code></li>
+<li><code>SOUL.md</code>、<code>memories/</code></li>
+<li><code>skills/</code>、<code>cron/</code></li>
+<li><code>state.db</code>（会话历史）</li>
+</ul>
+<p>不要只备份代码，不备份状态；也不要只备份状态，不备份技能。</p>
+<h3 id="sec-92">9.5 更新与回滚</h3>
+<pre><code class="language-bash">hermes update --check     # 只看有没有更新
+hermes update             # 更新（默认 stable 通道）
+hermes update --backup    # 更新前完整备份
+</code></pre>
+<p>更新后建议：</p>
+<pre><code class="language-bash">hermes doctor
+hermes config check
+hermes config migrate
+hermes gateway restart
+</code></pre>
+<p>桌面端有独立更新按钮；源码安装与桌面包是两套安装，不要混用。</p>
+<h3 id="sec-93">9.6 日志与故障排查</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.hermes/logs/errors.log</code></td>
+<td>错误</td>
+</tr>
+<tr>
+<td><code>~/.hermes/logs/gateway.log</code></td>
+<td>网关</td>
+</tr>
+<tr>
+<td><code>~/.hermes/logs/agent.log</code></td>
+<td>Agent/Provider</td>
+</tr>
+<tr>
+<td><code>~/.hermes/cron/executions.db</code></td>
+<td>Cron 执行历史</td>
+</tr>
+</tbody>
+</table>
+<p>常见排查顺序：</p>
+<pre><code class="language-bash">hermes doctor
+hermes status
+hermes gateway status
+hermes sessions list
+hermes cron status
+</code></pre>
+<p>不要一上来删 <code>state.db</code>。会话损坏有专门的恢复流程；先备份 <code>state.db</code>、<code>-wal</code>、<code>-shm</code>，再按文档操作。</p>
+<h3 id="sec-94">9.7 生产检查清单</h3>
+<ul>
+<li>[ ] 白名单已配置，默认拒绝生效</li>
+<li>[ ] 管理员/普通用户已分级</li>
+<li>[ ] bot token 独立、最小权限</li>
+<li>[ ] 终端后端符合信任模型</li>
+<li>[ ] 危险命令审批未被关闭</li>
+<li>[ ] 密钥不在 Git / 日志 / 聊天里</li>
+<li>[ ] 有备份与恢复演练</li>
+<li>[ ] 有更新与回滚方案</li>
+<li>[ ] 有日志轮转与磁盘监控</li>
+<li>[ ] 有 cron 失败告警</li>
+<li>[ ] 有“紧急停止”步骤（停 gateway、撤 token）</li>
+</ul>
+<h3 id="sec-95">练一练</h3>
+<p>写一份一页的“上线前检查表”，至少覆盖：权限、密钥、后端、备份、监控、回滚。然后故意删掉一项，问自己“最坏会发生什么”。</p>
+<hr />
+<h2 id="sec-96">第 10 章 项目实战：五个由浅入深的作品</h2>
+<blockquote>
+<p>这一章不是命令清单，而是“把知识组合起来”的练习。每个项目都给出目标、架构、步骤、验收和扩展。</p>
+</blockquote>
+<h3 id="sec-97">项目一：个人终端副驾驶（30–60 分钟）</h3>
+<p><strong>目标</strong>：让 Hermes 在你的项目里读代码、跑测试、改小 bug。</p>
+<p><strong>架构</strong>：CLI + local 后端 + <code>AGENTS.md</code> + 一个项目 Skill。</p>
+<p><strong>步骤</strong>：</p>
+<ol>
+<li><code>cd</code> 到项目根，运行 <code>hermes</code>；</li>
+<li>写 <code>AGENTS.md</code>：启动、测试、规范、禁区；</li>
+<li>让它“总结仓库结构，指出入口文件”；</li>
+<li>让它“找到并修复一个失败的测试”，观察工具调用；</li>
+<li>把成功的修复流程保存为 Skill；</li>
+<li>用 <code>/review</code> 让独立子智能体审查 diff。</li>
+</ol>
+<p><strong>验收</strong>：测试通过；diff 只改必要文件；Agent 能说出项目测试命令；Skill 可被 <code>/name</code> 调用。</p>
+<p><strong>扩展</strong>：加 Docker 后端；加 <code>hermes -w</code> 并行；加检查点。</p>
+<h3 id="sec-98">项目二：每日简报机器人（1–2 小时）</h3>
+<p><strong>目标</strong>：每天早上把 AI/行业新闻摘要发到 Telegram。</p>
+<p><strong>架构</strong>：Telegram gateway + cron + web 工具 + 主频道。</p>
+<p><strong>步骤</strong>：</p>
+<ol>
+<li>配置 Telegram bot，设置 <code>TELEGRAM_ALLOWED_USERS</code>；</li>
+<li>在私聊里 <code>/sethome</code>；</li>
+<li>测试 <code>web_search</code> / <code>web_extract</code>；</li>
+<li>创建 cron：</li>
+</ol>
+<pre><code class="language-bash">hermes cron create &quot;every 1d at 09:00&quot; \
+  &quot;Search for today's AI news, pick 5 items, summarize each in 2 sentences with links, and send to the home channel.&quot; \
+  --name &quot;AI daily brief&quot;
+</code></pre>
+<ol start="5">
+<li>用 <code>hermes cron run &lt;id&gt;</code> 立即测试；</li>
+<li>检查投递格式、链接、重复项；</li>
+<li>加“无新闻时回复 <code>[SILENT]</code>”的规则。</li>
+</ol>
+<p><strong>验收</strong>：连续两天按时收到；无新闻不刷屏；链接可点；失败有日志。</p>
+<p><strong>扩展</strong>：加第二个来源；加“周末只发 3 条”；加语音版。</p>
+<h3 id="sec-99">项目三：团队 Telegram 助手（半天）</h3>
+<p><strong>目标</strong>：一个只读的团队知识/值班助手，能查文档、查状态，但不能执行危险操作。</p>
+<p><strong>架构</strong>：独立 profile + Telegram 群 + 白名单 + 管理员分级 + 只读工具 + 团队 Skill。</p>
+<p><strong>步骤</strong>：</p>
+<ol>
+<li><code>hermes profile create teambot</code>；</li>
+<li>配置独立 bot token；</li>
+<li>白名单 + 管理员列表；</li>
+<li>只开 <code>web</code>、<code>file</code>（只读目录）、必要的 MCP；</li>
+<li>写团队 Skill：值班手册、常见问题、升级路径；</li>
+<li>写 <code>AGENTS.md</code>：团队术语、禁区、输出格式；</li>
+<li>设置每日站会摘要 cron；</li>
+<li>用普通用户账号测试 <code>/whoami</code> 和命令限制。</li>
+</ol>
+<p><strong>验收</strong>：陌生人被拒绝；普通用户不能跑危险命令；回答引用来源；管理员能维护。</p>
+<p><strong>扩展</strong>：加工单系统 MCP；加语音；加多语言。</p>
+<h3 id="sec-100">项目四：GitHub PR 审查 Agent（半天到一天）</h3>
+<p><strong>目标</strong>：提交 PR 后，Agent 自动审查并留下结构化评论。</p>
+<p><strong>架构</strong>：GitHub MCP 或 <code>gh</code> CLI + Skill + <code>/review</code> + webhook/cron。</p>
+<p><strong>步骤</strong>：</p>
+<ol>
+<li>配 GitHub token（最小 repo 权限）；</li>
+<li>写审查 Skill：安全检查、测试覆盖、风格、性能、可维护性；</li>
+<li>让 Agent 读 diff、跑测试、给行级评论；</li>
+<li>用 <code>/review</code> 做第二双眼睛；</li>
+<li>可选：webhook 触发，或 cron 定时扫开放 PR；</li>
+<li>限制：只评论，不自动 merge；不碰 secrets。</li>
+</ol>
+<p><strong>验收</strong>：评论具体到文件/行；能区分阻塞与非阻塞；不泄露 token；失败不影响 CI。</p>
+<p><strong>扩展</strong>：按团队规范打分；把常见问题沉淀进 Skill；加“作者回复后复查”。</p>
+<h3 id="sec-101">项目五：本地模型 / 零 API 费实验（1–2 小时）</h3>
+<p><strong>目标</strong>：用 Ollama 或 llama.cpp 在本机跑 Hermes，理解上下文与工具调用的取舍。</p>
+<p><strong>步骤</strong>：</p>
+<ol>
+<li>安装 Ollama；</li>
+<li>拉一个支持工具调用、上下文 ≥64K 的模型；</li>
+<li><code>hermes model</code> → 自定义 endpoint（<code>http://localhost:11434/v1</code>）；</li>
+<li>验证模型名、上下文长度；</li>
+<li>跑一个需要读文件 + 执行命令的任务；</li>
+<li>对比云端模型的质量、速度、成本；</li>
+<li>记录“哪些任务本地够用，哪些必须上云”。</li>
+</ol>
+<p><strong>验收</strong>：本地对话可用；工具调用正常；知道如何切回云端；知道 64K 是硬门槛。</p>
+<hr />
+<h2 id="sec-102">第 11 章 学习方法：怎样真的学会，而不是“看过”</h2>
+<h3 id="sec-103">11.1 用“三层笔记”替代抄命令</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>记什么</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>事实层</strong></td>
+<td>命令、路径、限制</td>
+<td><code>MEMORY.md</code> 上限 2200 字符</td>
+</tr>
+<tr>
+<td><strong>模型层</strong></td>
+<td>为什么这样设计</td>
+<td>冻结快照是为了保住 Prompt 缓存</td>
+</tr>
+<tr>
+<td><strong>行动层</strong></td>
+<td>我下次怎么做</td>
+<td>新项目先写 <code>AGENTS.md</code>，再开聊</td>
+</tr>
+</tbody>
+</table>
+<p>只抄命令，一周就忘；写出“为什么”和“什么时候用”，才能迁移。</p>
+<h3 id="sec-104">11.2 费曼练习</h3>
+<p>学完一章，用 3 句话向一个完全不懂的人解释：</p>
+<ol>
+<li>它解决什么问题？</li>
+<li>它怎么做到？</li>
+<li>什么时候不该用它？</li>
+</ol>
+<p>如果卡住，说明你只是记住了术语。</p>
+<h3 id="sec-105">11.3 间隔重复</h3>
+<p>第 1 天：学 + 做；第 2 天：不看笔记复述；第 4 天：做一道应用题；第 7 天：教别人/写总结；第 14 天：在真实项目里用一次。</p>
+<p>配套网页的错题本和闪卡就是为这个设计的。</p>
+<h3 id="sec-106">11.4 项目阶梯</h3>
+<p>不要一上来做“全能助手”。按这个阶梯：</p>
+<ol>
+<li><strong>能对话</strong>（安装 + Provider）</li>
+<li><strong>能读项目</strong>（AGENTS + 文件工具）</li>
+<li><strong>能改代码</strong>（终端 + 测试 + 审查）</li>
+<li><strong>能记住</strong>（记忆 + 技能）</li>
+<li><strong>能主动</strong>（cron + 网关）</li>
+<li><strong>能协作</strong>（子智能体 + 多 profile）</li>
+<li><strong>能运营</strong>（权限 + 备份 + 监控）</li>
+</ol>
+<p>每一层都要有“可验收的结果”，而不是“我看过文档”。</p>
+<h3 id="sec-107">11.5 30 天学习计划</h3>
+<table>
+<thead>
+<tr>
+<th>周</th>
+<th>目标</th>
+<th>每日 30–60 分钟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 周</td>
+<td>跑通与理解</td>
+<td>Day1 安装；Day2 Provider；Day3 CLI/会话；Day4 文件地图；Day5 第一次项目任务；Day6 复习+测验；Day7 写总结</td>
+</tr>
+<tr>
+<td>第 2 周</td>
+<td>让它懂你</td>
+<td>写 <code>AGENTS.md</code>；整理 <code>SOUL.md</code>；练记忆；做记忆分类游戏；做一次 <code>/review</code>；复盘</td>
+</tr>
+<tr>
+<td>第 3 周</td>
+<td>自动化</td>
+<td>写第一个 Skill；装一个 Hub 技能；配 cron；做每日简报；观察日志；优化 Prompt</td>
+</tr>
+<tr>
+<td>第 4 周</td>
+<td>上线</td>
+<td>配 Telegram/Discord；白名单；权限分级；Docker 后端；备份；做最终项目与演示</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-108">11.6 自测：20 道题</h3>
+<p>先自己做，再对照文末答案。</p>
+<ol>
+<li>Hermes 的 Profile 和沙箱有什么区别？</li>
+<li><code>SOUL.md</code>、<code>USER.md</code>、<code>MEMORY.md</code>、<code>AGENTS.md</code> 各存什么？</li>
+<li>为什么会话中途保存的记忆不会立刻出现在系统 Prompt？</li>
+<li><code>config.yaml</code> 和 <code>.env</code> 的分工是什么？</li>
+<li>主模型和辅助模型分别做什么？</li>
+<li>64K 上下文要求的原因是什么？</li>
+<li><code>hermes -c</code> 和 <code>hermes -r &lt;id&gt;</code> 的区别？</li>
+<li>压缩和删除会话有什么区别？</li>
+<li>三种 busy input 模式分别是什么？</li>
+<li>七种终端后端里，哪种默认无隔离？</li>
+<li>容器后端为什么跳过危险命令检查？这带来什么责任？</li>
+<li>网关默认对未授权用户是什么态度？</li>
+<li>DM 配对码的有效期和批准命令？</li>
+<li><code>approvals.mode</code> 的三种取值？</li>
+<li>Skill 的渐进式披露有哪三层？</li>
+<li>Cron 由谁执行？没有 gateway 会怎样？</li>
+<li>子智能体为什么“什么都不知道”？</li>
+<li>MCP 工具名如何加前缀？</li>
+<li>语音模式在 CLI 中如何录音？</li>
+<li>生产上线前最重要的五项检查是什么？</li>
+</ol>
+<hr />
+<h2 id="sec-109">附录 A 命令速查</h2>
+<h3 id="sec-110">安装与健康</h3>
+<pre><code class="language-bash">curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash   # Linux/macOS/WSL2
+iex (irm https://hermes-agent.nousresearch.com/install.ps1)          # Windows 原生
+hermes setup
+hermes setup --portal
+hermes doctor
+hermes update --check
+hermes update --backup
+</code></pre>
+<h3 id="sec-111">日常</h3>
+<pre><code class="language-bash">hermes
+hermes --tui
+hermes chat -q &quot;Hello&quot;
+hermes -c
+hermes -r &lt;session_id&gt;
+hermes sessions list
+hermes sessions rename &lt;id&gt; &quot;title&quot;
+hermes config
+hermes config edit
+hermes config check
+hermes config migrate
+hermes model
+hermes tools
+hermes status
+</code></pre>
+<h3 id="sec-112">Profile</h3>
+<pre><code class="language-bash">hermes profile create coder
+coder setup
+coder chat
+hermes profile use coder
+hermes profile list
+hermes profile create work --clone
+hermes profile create backup --clone-all
+</code></pre>
+<h3 id="sec-113">网关</h3>
+<pre><code class="language-bash">hermes gateway setup
+hermes gateway
+hermes gateway install
+sudo hermes gateway install --system
+hermes gateway start
+hermes gateway stop
+hermes gateway status
+hermes pairing list
+hermes pairing approve telegram &lt;code&gt;
+hermes pairing revoke telegram &lt;user_id&gt;
+</code></pre>
+<h3 id="sec-114">技能与定时</h3>
+<pre><code class="language-bash">hermes skills browse
+hermes skills search &lt;q&gt;
+hermes skills install &lt;name&gt;
+hermes skills list
+hermes skills audit
+hermes bundles create &lt;name&gt; --skill a --skill b
+hermes cron create &quot;every 2h&quot; &quot;prompt&quot; --skill &lt;name&gt;
+hermes cron list
+hermes cron pause &lt;id&gt;
+hermes cron resume &lt;id&gt;
+hermes cron run &lt;id&gt;
+hermes cron remove &lt;id&gt;
+hermes cron runs &lt;id&gt;
+</code></pre>
+<h3 id="sec-115">会话内</h3>
+<pre><code class="language-text">/help
+/model &lt;name&gt; --provider &lt;p&gt;
+/tools
+/skills browse
+/new
+/compress
+/usage
+/status
+/title &lt;name&gt;
+/resume
+/bg &lt;prompt&gt;
+/btw &lt;question&gt;
+/review
+/voice on
+/rollback
+/yolo
+</code></pre>
+<hr />
+<h2 id="sec-116">附录 B 术语表</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent</strong></td>
+<td>使用配置与状态运行中的 Hermes 助手</td>
+</tr>
+<tr>
+<td><strong>Profile</strong></td>
+<td>独立主目录：配置、密钥、记忆、会话、技能、网关状态</td>
+</tr>
+<tr>
+<td><strong>Session</strong></td>
+<td>一次保存下来的完整对话，可恢复、可搜索</td>
+</tr>
+<tr>
+<td><strong>Gateway</strong></td>
+<td>常驻消息网关，连接多个平台，运行 cron</td>
+</tr>
+<tr>
+<td><strong>Tool / Toolset</strong></td>
+<td>可调用能力 / 能力分组</td>
+</tr>
+<tr>
+<td><strong>Skill</strong></td>
+<td>按需加载的可复用流程文档</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>有界的持久事实（MEMORY.md / USER.md）</td>
+</tr>
+<tr>
+<td><strong>Context file</strong></td>
+<td>项目级规则（AGENTS.md / .hermes.md）</td>
+</tr>
+<tr>
+<td><strong>SOUL.md</strong></td>
+<td>全局人格与语气</td>
+</tr>
+<tr>
+<td><strong>Subagent</strong></td>
+<td>为子任务派生的隔离助手</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Model Context Protocol，接外部工具服务器</td>
+</tr>
+<tr>
+<td><strong>ACP</strong></td>
+<td>Agent Client Protocol，接编辑器</td>
+</tr>
+<tr>
+<td><strong>Terminal backend</strong></td>
+<td>命令实际执行的位置（local/docker/ssh/...）</td>
+</tr>
+<tr>
+<td><strong>Auxiliary model</strong></td>
+<td>处理压缩、视觉、标题等边缘任务的模型</td>
+</tr>
+<tr>
+<td><strong>Approval</strong></td>
+<td>危险命令的人工确认机制</td>
+</tr>
+<tr>
+<td><strong>DM pairing</strong></td>
+<td>未知用户通过一次性码获得访问权</td>
+</tr>
+<tr>
+<td><strong>Curator</strong></td>
+<td>技能生命周期维护流程</td>
+</tr>
+<tr>
+<td><strong>Cron</strong></td>
+<td>定时任务（由 gateway 调度）</td>
+</tr>
+<tr>
+<td><strong>YOLO</strong></td>
+<td>绕过审批的模式，硬性黑名单仍生效</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-117">附录 C 全部文档地图</h2>
+<p>官方中文文档共 <strong>252 个页面</strong>，分为 11 个栏目。配套文件 <a href="./Hermes-Agent-%E6%96%87%E6%A1%A3%E5%85%A8%E6%99%AF%E7%B4%A2%E5%BC%95.md"><code>Hermes-Agent-文档全景索引.md</code></a> 提供逐页索引；配套网页的“文档全景”页可搜索、可跳转。下面给出栏目结构与阅读优先级。</p>
+<table>
+<thead>
+<tr>
+<th>栏目</th>
+<th>页数</th>
+<th>先读什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Getting Started</td>
+<td>8</td>
+<td>安装、快速入门、学习路径、更新</td>
+</tr>
+<tr>
+<td>Using Hermes</td>
+<td>33</td>
+<td>CLI、TUI、配置、模型、会话、Profile、安全、检查点</td>
+</tr>
+<tr>
+<td>Core Features</td>
+<td>36</td>
+<td>工具、技能、记忆、上下文、插件、语音、看板、目标</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td>8</td>
+<td>子智能体、Cron、代码执行、Hooks、批处理</td>
+</tr>
+<tr>
+<td>Media &amp; Web</td>
+<td>5</td>
+<td>语音、生图、浏览器、视觉、消息网关</td>
+</tr>
+<tr>
+<td>Messaging Platforms</td>
+<td>35</td>
+<td>Telegram、Discord、Slack、WhatsApp、Signal、Email、Teams、飞书、企微</td>
+</tr>
+<tr>
+<td>Integrations</td>
+<td>12</td>
+<td>Providers、MCP、ACP、API、Honcho、路由</td>
+</tr>
+<tr>
+<td>Guides &amp; Tutorials</td>
+<td>35</td>
+<td>技巧、每日简报、团队助手、PR 审查、MCP、语音、SOUL</td>
+</tr>
+<tr>
+<td>Developer Guide</td>
+<td>65</td>
+<td>架构、Agent 循环、Prompt、工具运行时、插件、贡献</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>14</td>
+<td>CLI、斜杠命令、环境变量、工具、MCP 配置、FAQ</td>
+</tr>
+<tr>
+<td>More</td>
+<td>1</td>
+<td>用户故事</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-118">建议的文档阅读顺序</h3>
+<ol>
+<li>安装 → 快速入门 → 学习路径</li>
+<li>CLI → 配置 → 模型 → 会话 → Profile</li>
+<li>工具 → 安全 → 技能 → 记忆 → 上下文</li>
+<li>消息网关 → 平台页（只读你用的那个）</li>
+<li>Cron → 委派 → 代码执行</li>
+<li>MCP → 插件 → 语音 → 浏览器</li>
+<li>桌面 / Docker / 备份 / 更新</li>
+<li>架构 → Agent 循环 → Prompt → 工具运行时</li>
+<li>CLI 参考 → 斜杠命令 → 环境变量 → FAQ</li>
+</ol>
+<hr />
+<h2 id="sec-119">附录 D 故障排查速查</h2>
+<table>
+<thead>
+<tr>
+<th>症状</th>
+<th>优先检查</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动报配置错</td>
+<td><code>hermes doctor</code></td>
+<td>修复配置，<code>config migrate</code></td>
+</tr>
+<tr>
+<td>回复为空</td>
+<td>Provider/模型/key</td>
+<td><code>hermes model</code> 重选</td>
+</tr>
+<tr>
+<td>工具不可用</td>
+<td><code>hermes tools</code> / 工具集</td>
+<td>开启对应工具集</td>
+</tr>
+<tr>
+<td>会话找不到</td>
+<td>当前 profile</td>
+<td><code>hermes sessions list</code>，<code>-p</code> 指定</td>
+</tr>
+<tr>
+<td>网关收不到消息</td>
+<td>token/白名单/平台配置</td>
+<td><code>gateway setup</code>、<code>gateway status</code></td>
+</tr>
+<tr>
+<td>陌生人能控制 bot</td>
+<td>白名单/allow all</td>
+<td>立刻撤 token，配置允许列表</td>
+</tr>
+<tr>
+<td>定时任务不跑</td>
+<td>gateway 是否运行</td>
+<td><code>hermes gateway status</code>、<code>cron status</code></td>
+</tr>
+<tr>
+<td>磁盘满</td>
+<td>日志、会话、检查点</td>
+<td>清理旧会话/日志，关检查点</td>
+</tr>
+<tr>
+<td>更新后异常</td>
+<td>依赖/配置迁移</td>
+<td><code>doctor</code>、<code>config check</code>、回滚</td>
+</tr>
+<tr>
+<td>模型“变笨”</td>
+<td>上下文、压缩、工具结果</td>
+<td><code>/usage</code>、<code>/compress</code>、缩小任务</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-120">附录 E 自测答案</h2>
+<ol>
+<li>Profile 是独立状态目录，不做文件系统隔离；沙箱由终端后端提供。</li>
+<li>SOUL=人格；USER=用户画像；MEMORY=Agent 笔记；AGENTS=项目规则。</li>
+<li>记忆在会话开始时注入为冻结快照，以保住 Prompt 前缀缓存；写盘立即生效，下次会话进 Prompt。</li>
+<li><code>.env</code> 放密钥/token/密码；<code>config.yaml</code> 放非机密配置。</li>
+<li>主模型处理所有对话与工具循环；辅助模型处理标题、视觉、压缩、审批评分、审查、语音等边缘任务。</li>
+<li>多步骤工具调用需要足够的工作记忆；小于 64K 会被拒绝。</li>
+<li><code>-c</code> 恢复最近/按标题的会话；<code>-r &lt;id&gt;</code> 按 ID 恢复。</li>
+<li>压缩只减少活跃上下文；删除会话才是从存储移除。</li>
+<li><code>interrupt</code>、<code>queue</code>、<code>steer</code>。</li>
+<li><code>local</code>。</li>
+<li>容器本身就是安全边界；责任转移到镜像、挂载、网络和密钥的最小化。</li>
+<li>默认拒绝，除非配置白名单、配对或显式允许所有。</li>
+<li>1 小时；<code>hermes pairing approve &lt;platform&gt; &lt;code&gt;</code>。</li>
+<li><code>smart</code>、<code>manual</code>、<code>off</code>。</li>
+<li>Level 0 列表、Level 1 完整 SKILL.md、Level 2 具体参考文件。</li>
+<li>Gateway 守护进程每 60 秒 tick；没有 gateway 就没有调度。</li>
+<li>子智能体以全新对话启动，只拿到父级传入的 goal/context，不共享父对话历史。</li>
+<li><code>mcp_&lt;server&gt;_&lt;tool&gt;</code>。</li>
+<li><code>/voice on</code> 后按 <code>Ctrl+B</code>。</li>
+<li>权限/白名单、密钥最小化、后端隔离、备份恢复、监控与回滚（也可答审批、日志、更新）。</li>
+</ol>
+<hr />
+<h2 id="sec-121">资料来源与边界</h2>
+<ul>
+<li>主要来源：Nous Research 官方 Hermes Agent 简体中文文档（252 页），同步于 2026-11-29。</li>
+<li>官方入口：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/">https://hermes-agent.nousresearch.com/docs/zh-Hans/</a></li>
+<li>快速入门：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/getting-started/quickstart">https://hermes-agent.nousresearch.com/docs/zh-Hans/getting-started/quickstart</a></li>
+<li>学习路径：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/getting-started/learning-path">https://hermes-agent.nousresearch.com/docs/zh-Hans/getting-started/learning-path</a></li>
+<li>安全：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/security">https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/security</a></li>
+<li>配置：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/configuration">https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/configuration</a></li>
+<li>MCP：<a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/features/mcp">https://hermes-agent.nousresearch.com/docs/zh-Hans/user-guide/features/mcp</a></li>
+</ul>
+<p><strong>边界说明</strong>：</p>
+<ul>
+<li>本文是对官方文档的学习化重组，不是官方翻译或官方教程；具体行为以你安装的版本和官方文档为准。</li>
+<li>文档中的模型名、价格、平台能力会变化；涉及费用、合规、生产安全的决策，请以官方最新页面和你自己的验证为准。</li>
+<li>文中命令是“教学示例”，执行前请确认路径、权限和影响范围；不要在生产环境直接复制破坏性命令。</li>
+<li>本文不构成对 Nous Research 的隶属、背书或合作关系声明。</li>
+</ul>
+<hr />
+<p><em>配套交互课：<code>hermes-flight-school.html</code>。打开后建议先选“探索者”路径，完成 10 个任务，再做最终考核。</em></p>
+
+    <div class="footer-note">本教程为学习化二次创作，非官方翻译；命令与行为以你安装的版本及官方文档为准。配套文件：hermes-flight-school.html（交互学习站）、Hermes-Agent-文档全景索引.md（252 页索引）。</div>
+  </main>
+</div>
+</body>
+</html>
